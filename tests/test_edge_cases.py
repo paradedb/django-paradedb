@@ -149,9 +149,7 @@ class TestExpressionValidation:
         assert constant.score == 1.0
 
     def test_proximity_start_must_be_string_or_proxregex(self) -> None:
-        with pytest.raises(
-            TypeError, match="Proximity term must be strings or ProxRegex instances"
-        ):
+        with pytest.raises(TypeError, match="Invalid proximity term"):
             Proximity(1)  # type: ignore[arg-type]
 
     def test_parse_boost_and_const_deferred_to_database(self) -> None:

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import pytest
 from django.contrib.postgres.operations import (
     AddIndexConcurrently,
@@ -88,7 +90,9 @@ def _verify_index_usage(table_name: str, index_name: str) -> bool:  # noqa: ARG0
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.parametrize(
-    ("vector_field", "prefix"), [(VectorField, "pdb."), (PgVectorField, "")]
+    ("vector_field", "prefix"),
+    [(VectorField, "pdb."), (PgVectorField, "")],
+    ids=["native_vector", "pgvector"],
 )
 @pytest.mark.parametrize(
     ("tokenizer_name", "tokenizer", "table_name", "index_name"),
@@ -128,6 +132,11 @@ def test_apply_and_unapply_create_model_migration(
     Uses transaction=True to allow explicit transaction management and commits,
     simulating real migration behavior where indexes become visible after commit.
     """
+
+    if os.environ.get("PARADEDB_NATIVE_ONLY") == "1":
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1 FROM pg_extension WHERE extname = 'vector'")
+            assert cursor.fetchone() is None
 
     app_label = "migtests"
     # Ensure a clean slate before applying the migration

@@ -51,6 +51,12 @@ The official [Django](https://www.djangoproject.com/) integration for ParadeDB. 
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, running tests, linting, and the PR workflow.
 
+## Vector search
+
+The [ParadeDB vector query guide](https://www.paradedb.com/docs/reference/vector/querying) includes filtered and unfiltered examples for this ORM. For ParadeDB 0.28, match the query's distance operator to the vector index's metric and use `ORDER BY distance LIMIT k`. To check pushdown, run `EXPLAIN` on the generated SQL and look for `TopKScanExecState`.
+
+The [vector field guide](https://www.paradedb.com/docs/reference/indexing/field-types/vector#compatibility-with-pgvector-types) covers native `pdb.vector` columns and compatibility with existing pgvector `vector` columns.
+
 ## Support
 
 If you're missing a feature or have found a bug, please open a [GitHub Issue](https://github.com/paradedb/django-paradedb/issues/new/choose). For community support, join the [ParadeDB Slack Community](https://paradedb.com/slack).

@@ -152,3 +152,52 @@ jobs:
           verbose: true
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  native-vector-pg19:
+    name: Native vector smoke test (PG19)
+    runs-on: ubuntu-latest
+    services:
+      paradedb:
+        image: paradedb/paradedb:0.28.0-pg19
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    steps:
+      - name: Verify native vector Top-K without pgvector
+        env:
+          PARADEDB_CONTAINER: ${{ job.services.paradedb.id }}
+        run: |
+          docker exec -i "$PARADEDB_CONTAINER" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE DATABASE native_vector_smoke TEMPLATE template0;
+          \connect native_vector_smoke
+          CREATE EXTENSION pg_search;
+          CREATE TABLE native_vector_smoke (id int PRIMARY KEY, embedding pdb.vector(3));
+          INSERT INTO native_vector_smoke VALUES (1, '[1,0,0]'), (2, '[0,1,0]');
+          CREATE INDEX ON native_vector_smoke USING paradedb (id, embedding pdb.vector_cosine_ops);
+
+          DO $$
+          DECLARE
+              query text := 'SELECT id FROM native_vector_smoke WHERE id @@@ pdb.all() '
+                            'ORDER BY embedding <=> ''[1,0,0]'' LIMIT 1';
+              plan text;
+              nearest_id int;
+          BEGIN
+              IF EXISTS (SELECT FROM pg_extension WHERE extname = 'vector') THEN
+                  RAISE EXCEPTION 'pgvector must be disabled for this smoke test';
+              END IF;
+              EXECUTE 'EXPLAIN (FORMAT JSON, COSTS OFF) ' || query INTO plan;
+              IF plan NOT LIKE '%TopKScanExecState%' THEN
+                  RAISE EXCEPTION 'Expected ParadeDB Top-K pushdown: %', plan;
+              END IF;
+              EXECUTE query INTO nearest_id;
+              IF nearest_id IS DISTINCT FROM 1 THEN
+                  RAISE EXCEPTION 'Expected nearest row 1, got %', nearest_id;
+              END IF;
+          END
+          $$;
+          SQL

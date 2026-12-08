@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-import os
+from uuid import uuid4
 
 import pytest
 from django.contrib.postgres.operations import (
     AddIndexConcurrently,
     RemoveIndexConcurrently,
 )
-from django.db import connection, migrations, models
+from django.db import DEFAULT_DB_ALIAS, connection, connections, migrations, models
 from django.db.migrations.state import ProjectState
 from django.db.models import F, Q
 from django.db.models.functions import Lower
@@ -88,6 +88,32 @@ def _verify_index_usage(table_name: str, index_name: str) -> bool:  # noqa: ARG0
     return any(scan in plan_text for scan in paradedb_scans)
 
 
+@pytest.fixture
+def pg_search_only_database():
+    original = connections[DEFAULT_DB_ALIAS]
+    name = f"native_vector_{uuid4().hex}"
+    quoted_name = original.ops.quote_name(name)
+    with original.cursor() as cursor:
+        cursor.execute(f"CREATE DATABASE {quoted_name} TEMPLATE template0")
+
+    isolated = original.copy()
+    isolated.settings_dict["NAME"] = name
+    try:
+        with isolated.cursor() as cursor:
+            cursor.execute("CREATE EXTENSION pg_search")
+            cursor.execute("SELECT 1 FROM pg_extension WHERE extname = 'vector'")
+            assert cursor.fetchone() is None
+        connections[DEFAULT_DB_ALIAS] = isolated
+        yield
+    finally:
+        connections[DEFAULT_DB_ALIAS] = original
+        try:
+            isolated.close()
+        finally:
+            with original.cursor() as cursor:
+                cursor.execute(f"DROP DATABASE {quoted_name}")
+
+
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.parametrize(
     ("vector_field", "prefix"),
@@ -124,6 +150,7 @@ def test_apply_and_unapply_create_model_migration(
     index_name: str,
     vector_field: type[VectorField],
     prefix: str,
+    request: pytest.FixtureRequest,
 ) -> None:
     """
     CreateModel with ParadeDBIndex migrates forwards/backwards, creates the index,
@@ -133,10 +160,8 @@ def test_apply_and_unapply_create_model_migration(
     simulating real migration behavior where indexes become visible after commit.
     """
 
-    if os.environ.get("PARADEDB_NATIVE_ONLY") == "1":
-        with connection.cursor() as cursor:
-            cursor.execute("SELECT 1 FROM pg_extension WHERE extname = 'vector'")
-            assert cursor.fetchone() is None
+    if vector_field is VectorField:
+        request.getfixturevalue("pg_search_only_database")
 
     app_label = "migtests"
     # Ensure a clean slate before applying the migration

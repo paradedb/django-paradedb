@@ -1480,7 +1480,7 @@ class TestVectorSearch:
     """Test vector distance SQL generation and Top-K execution on mock_items.
 
     The shared mock_items_search_idx indexes ``embedding`` with
-    ``vector_cosine_ops``, so cosine queries exercise Top-K index pushdown
+    ``pdb.vector_cosine_ops``, so cosine queries exercise Top-K index pushdown
     while other operators fall back to a plain sort over the same index.
     """
 
@@ -1500,7 +1500,7 @@ class TestVectorSearch:
         sql, params = queryset.query.sql_with_params()
         assert (
             sql
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" ORDER BY ("mock_items"."embedding" <-> %s::vector) ASC LIMIT 5'
+            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" ORDER BY ("mock_items"."embedding" <-> %s::pdb.vector) ASC LIMIT 5'
         )
         assert params == ("[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]",)
         _run_query(queryset)
@@ -1512,7 +1512,7 @@ class TestVectorSearch:
         sql, params = queryset.query.sql_with_params()
         assert (
             sql
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" ORDER BY ("mock_items"."embedding" <=> %s::vector) ASC LIMIT 5'
+            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" ORDER BY ("mock_items"."embedding" <=> %s::pdb.vector) ASC LIMIT 5'
         )
         assert params == ("[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]",)
         _run_query(queryset)
@@ -1524,7 +1524,7 @@ class TestVectorSearch:
         sql, params = queryset.query.sql_with_params()
         assert (
             sql
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" ORDER BY ("mock_items"."embedding" <#> %s::vector) ASC LIMIT 5'
+            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" ORDER BY ("mock_items"."embedding" <#> %s::pdb.vector) ASC LIMIT 5'
         )
         assert params == ("[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]",)
         _run_query(queryset)
@@ -1536,7 +1536,7 @@ class TestVectorSearch:
         sql, params = queryset.query.sql_with_params()
         assert (
             sql
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding", ("mock_items"."embedding" <-> %s::vector) AS "distance" FROM "mock_items" ORDER BY 9 ASC LIMIT 3'
+            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding", ("mock_items"."embedding" <-> %s::pdb.vector) AS "distance" FROM "mock_items" ORDER BY 9 ASC LIMIT 3'
         )
         assert params == ("[0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5]",)
         _run_query(queryset)
@@ -1548,7 +1548,7 @@ class TestVectorSearch:
         sql, params = queryset.query.sql_with_params()
         assert (
             sql
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."id" @@@ pdb.all() ORDER BY ("mock_items"."embedding" <=> %s::vector) ASC LIMIT 2'
+            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."id" @@@ pdb.all() ORDER BY ("mock_items"."embedding" <=> %s::pdb.vector) ASC LIMIT 2'
         )
         assert params == ("[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]",)
         _run_query(queryset)

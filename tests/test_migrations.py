@@ -187,7 +187,7 @@ def test_apply_and_unapply_create_model_migration(
             .replace(" ", "")
         )
         assert f"title::pdb.{tokenizer_name}" in normalized_index_def, index_def
-        assert "vector_cosine_ops" in index_def, index_def
+        assert "pdb.vector_cosine_ops" in index_def, index_def
         assert "training_sample_ratio" in index_def, index_def
         assert "target_leaf_size" in index_def, index_def
         assert "quantization" in index_def, index_def

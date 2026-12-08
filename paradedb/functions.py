@@ -465,6 +465,6 @@ def paradedb_vector_estimator_info(
                 for query in queries
             ]
         )
-        args += ", %s::vector[]"
+        args += ", %s::pdb.vector[]"
     sql = f"SELECT * FROM paradedb.vector_estimator_info({args})"
     return _execute_table_function(sql, params, using=using)

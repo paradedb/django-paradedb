@@ -1,4 +1,4 @@
-"""Native pgvector `vector` support for ParadeDB indexes."""
+"""Native `pdb.vector` support for ParadeDB indexes."""
 
 from __future__ import annotations
 
@@ -17,9 +17,9 @@ else:
     BaseField = models.Field
 
 VECTOR_OPCLASSES: dict[str, str] = {
-    "l2": "vector_l2_ops",
-    "cosine": "vector_cosine_ops",
-    "ip": "vector_ip_ops",
+    "l2": "pdb.vector_l2_ops",
+    "cosine": "pdb.vector_cosine_ops",
+    "ip": "pdb.vector_ip_ops",
 }
 
 
@@ -43,7 +43,7 @@ def parse_vector(value: str) -> list[float]:
 
 
 class VectorField(BaseField):
-    """pgvector ``vector(n)`` column."""
+    """ParadeDB ``pdb.vector(n)`` column."""
 
     description = "Vector"
 
@@ -67,8 +67,8 @@ class VectorField(BaseField):
 
     def db_type(self, connection: BaseDatabaseWrapper) -> str:  # noqa: ARG002
         if self.dimensions is None:
-            return "vector"
-        return f"vector({self.dimensions})"
+            return "pdb.vector"
+        return f"pdb.vector({self.dimensions})"
 
     def get_placeholder(
         self,
@@ -76,7 +76,7 @@ class VectorField(BaseField):
         compiler: SQLCompiler,  # noqa: ARG002
         connection: BaseDatabaseWrapper,  # noqa: ARG002
     ) -> str:
-        return "%s::vector"
+        return "%s::pdb.vector"
 
     def get_prep_value(self, value: Any) -> str | None:
         if value is None or isinstance(value, str):
@@ -100,7 +100,7 @@ class VectorField(BaseField):
 
 
 class VectorDistance(Func):
-    """Base for pgvector distance operators usable in order_by()/annotate().
+    """Base for native vector distance operators usable in order_by()/annotate().
 
     The operator must match the metric of the ParadeDB index opclass on the
     column (``l2`` ↔ ``<->``, ``cosine`` ↔ ``<=>``, ``ip`` ↔ ``<#>``),
@@ -125,8 +125,7 @@ class VectorDistance(Func):
         super().__init__(lhs, rhs)
 
 
-# pgvector operators reused verbatim by pg_search; not part of the pg_search
-# schema, so intentionally absent from api.json5 (schema-compat checks releases).
+# Native vector distance operators.
 class L2Distance(VectorDistance):
     arg_joiner = " <-> "
 

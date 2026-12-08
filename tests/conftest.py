@@ -66,8 +66,7 @@ def paradedb_ready(django_db_setup: object, django_db_blocker: object) -> None:
 
     with django_db_blocker.unblock(), connection.cursor() as cursor:
         try:
-            cursor.execute("CREATE EXTENSION IF NOT EXISTS vector;")
-            cursor.execute("CREATE EXTENSION IF NOT EXISTS pg_search CASCADE;")
+            cursor.execute("CREATE EXTENSION IF NOT EXISTS pg_search;")
         except Exception as exc:  # pragma: no cover - defensive skip
             pytest.fail(
                 f"ParadeDB pg_search extension unavailable in target database: {exc}"
@@ -84,7 +83,7 @@ def paradedb_ready(django_db_setup: object, django_db_blocker: object) -> None:
             "rating, "
             "in_stock, "
             "metadata, "
-            "embedding vector_cosine_ops, "
+            "embedding pdb.vector_cosine_ops, "
             "(((description || ' ' || category)::pdb.simple('alias=combined')))"
             ') WITH (json_fields=\'{"metadata":{"fast":true}}\');'
         )

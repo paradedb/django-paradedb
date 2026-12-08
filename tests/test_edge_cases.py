@@ -472,7 +472,7 @@ class TestVectorFieldValidation:
     """Validation and serialization coverage for VectorField."""
 
     def test_db_type_with_dimensions(self) -> None:
-        assert VectorField(dimensions=384).db_type(connection) == "vector(384)"
+        assert VectorField(dimensions=384).db_type(connection) == "pdb.vector(384)"
 
     def test_db_type_without_dimensions(self) -> None:
         assert VectorField().db_type(connection) == "vector"

@@ -893,9 +893,9 @@ class TestVectorIndex:
     @pytest.mark.parametrize(
         ("metric", "opclass"),
         [
-            ("l2", "vector_l2_ops"),
-            ("cosine", "vector_cosine_ops"),
-            ("ip", "vector_ip_ops"),
+            ("l2", "pdb.vector_l2_ops"),
+            ("cosine", "pdb.vector_cosine_ops"),
+            ("ip", "pdb.vector_ip_ops"),
         ],
     )
     def test_index_with_metric_emits_opclass(self, metric: str, opclass: str) -> None:
@@ -975,7 +975,7 @@ class TestVectorIndexOptions:
         sql = str(index.create_sql(model=MockItem, schema_editor=_schema_editor()))
         assert (
             sql
-            == 'CREATE INDEX "mock_items_search_idx" ON "mock_items"\nUSING paradedb (\n    "id",\n    "embedding" vector_cosine_ops\n)\nWITH (training_sample_ratio=0.01, target_leaf_size=32, target_segment_count=8, partition_by=\'id\', quantization=\'[1,4]\')'
+            == 'CREATE INDEX "mock_items_search_idx" ON "mock_items"\nUSING paradedb (\n    "id",\n    "embedding" pdb.vector_cosine_ops\n)\nWITH (training_sample_ratio=0.01, target_leaf_size=32, target_segment_count=8, partition_by=\'id\', quantization=\'[1,4]\')'
         )
 
     def test_index_with_single_option(self) -> None:
@@ -986,7 +986,7 @@ class TestVectorIndexOptions:
         sql = str(index.create_sql(model=MockItem, schema_editor=_schema_editor()))
         assert (
             sql
-            == 'CREATE INDEX "mock_items_search_idx" ON "mock_items"\nUSING paradedb (\n    "id",\n    "embedding" vector_l2_ops\n)'
+            == 'CREATE INDEX "mock_items_search_idx" ON "mock_items"\nUSING paradedb (\n    "id",\n    "embedding" pdb.vector_l2_ops\n)'
         )
 
     def test_options_allowed_without_vector_field(self) -> None:

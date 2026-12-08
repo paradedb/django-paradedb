@@ -8,10 +8,10 @@ All notable changes to this project will be documented in this file. The format 
 
 ### Added
 
-- Support PostgreSQL 19.
-- Support native `pdb.vector` columns and keep support for existing pgvector columns.
-- Support proximity exclusion with `pdb.prox_not`.
-- Expose synonym expansion diagnostics to inspect tokens and their alternatives.
+- Support for PostgreSQL 19.
+- Support for native `pdb.vector` columns alongside existing pgvector columns.
+- Support for proximity exclusion with `pdb.prox_not`.
+- Synonym expansion diagnostics for inspecting tokens and their alternatives.
 
 ### Changed
 

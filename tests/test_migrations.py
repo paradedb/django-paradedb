@@ -13,8 +13,8 @@ from django.db.models import F, Q
 from django.db.models.functions import Lower
 
 from paradedb.indexes import IndexExpression, ParadeDBIndex
-from paradedb.search import Tokenizer
-from paradedb.vector import VectorField
+from paradedb.search import All, ParadeDB, Tokenizer
+from paradedb.vector import CosineDistance, PgVectorField, VectorField
 
 pytestmark = [
     pytest.mark.integration,
@@ -88,6 +88,9 @@ def _verify_index_usage(table_name: str, index_name: str) -> bool:  # noqa: ARG0
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.parametrize(
+    ("vector_field", "prefix"), [(VectorField, "pdb."), (PgVectorField, "")]
+)
+@pytest.mark.parametrize(
     ("tokenizer_name", "tokenizer", "table_name", "index_name"),
     [
         (
@@ -111,7 +114,12 @@ def _verify_index_usage(table_name: str, index_name: str) -> bool:  # noqa: ARG0
     ],
 )
 def test_apply_and_unapply_create_model_migration(
-    tokenizer_name: str, tokenizer: Tokenizer, table_name: str, index_name: str
+    tokenizer_name: str,
+    tokenizer: Tokenizer,
+    table_name: str,
+    index_name: str,
+    vector_field: type[VectorField],
+    prefix: str,
 ) -> None:
     """
     CreateModel with ParadeDBIndex migrates forwards/backwards, creates the index,
@@ -132,7 +140,7 @@ def test_apply_and_unapply_create_model_migration(
             ("id", models.AutoField(primary_key=True)),
             ("title", models.TextField()),
             ("metadata", models.JSONField(default=dict)),
-            ("embedding", VectorField(dimensions=3, null=True)),
+            ("embedding", vector_field(dimensions=3, null=True)),
         ],
         options={
             "db_table": table_name,
@@ -187,7 +195,7 @@ def test_apply_and_unapply_create_model_migration(
             .replace(" ", "")
         )
         assert f"title::pdb.{tokenizer_name}" in normalized_index_def, index_def
-        assert "pdb.vector_cosine_ops" in index_def, index_def
+        assert f"embedding {prefix}vector_cosine_ops" in index_def, index_def
         assert "training_sample_ratio" in index_def, index_def
         assert "target_leaf_size" in index_def, index_def
         assert "quantization" in index_def, index_def
@@ -204,6 +212,15 @@ def test_apply_and_unapply_create_model_migration(
                 f"('test', '{{}}'::jsonb);"
             )
         connection.commit()
+
+        item = to_state.apps.get_model(app_label, f"MigratedItem_{tokenizer_name}")
+        nearest = item.objects.create(title="nearest", embedding=[1.0, 0.0, 0.0])
+        item.objects.create(title="other", embedding=[0.0, 1.0, 0.0])
+        top_k = item.objects.filter(id=ParadeDB(All())).order_by(
+            CosineDistance("embedding", [1.0, 0.0, 0.0])
+        )[:1]
+        assert "TopKScanExecState" in top_k.explain()
+        assert list(top_k.values_list("id", flat=True)) == [nearest.pk]
 
         # Verify the ParadeDB index is used by query planner in a fresh transaction
         assert _verify_index_usage(table_name, index_name), (

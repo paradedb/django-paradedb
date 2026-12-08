@@ -425,7 +425,7 @@ class Proximity:
         term: ProximityTerm,
     ) -> None:
         if not isinstance(term, (str, list, ProxRegex, ProxNot)):
-            raise TypeError("Invalid proximity term")
+            raise TypeError("Proximity term must be strings or ProxRegex instances")
         object.__setattr__(self, "term", term)
 
     def within(

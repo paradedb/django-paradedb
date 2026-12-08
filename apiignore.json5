@@ -2,12 +2,9 @@
   "_comment": "Symbols present in the pg_search schema that django-paradedb intentionally does not wrap. Remove an entry here when you add it to api.json5. Sections can be either a flat list or grouped object of lists.",
 
   "operators": [
-    // Native vector operators use the standard SQL expression paths.
+    // Vector comparisons use standard SQL comparison expressions.
     "<",
-    "<#>",
-    "<->",
     "<=",
-    "<=>",
     "<>",
     "=",
     ">",

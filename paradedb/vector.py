@@ -16,6 +16,8 @@ if TYPE_CHECKING:
 else:
     BaseField = models.Field
 
+from paradedb.api import OP_COSINE_DISTANCE, OP_INNER_PRODUCT, OP_L2_DISTANCE
+
 VECTOR_OPCLASSES: dict[str, str] = {
     "l2": "pdb.vector_l2_ops",
     "cosine": "pdb.vector_cosine_ops",
@@ -145,15 +147,15 @@ class VectorDistance(Func):
 
 # Vector distance operators.
 class L2Distance(VectorDistance):
-    arg_joiner = " <-> "
+    arg_joiner = f" {OP_L2_DISTANCE} "
 
 
 class CosineDistance(VectorDistance):
-    arg_joiner = " <=> "
+    arg_joiner = f" {OP_COSINE_DISTANCE} "
 
 
 class InnerProduct(VectorDistance):
-    arg_joiner = " <#> "
+    arg_joiner = f" {OP_INNER_PRODUCT} "
 
 
 __all__ = [

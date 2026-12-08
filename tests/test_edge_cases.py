@@ -30,7 +30,13 @@ from paradedb.search import (
     Tokenized,
     Tokenizer,
 )
-from paradedb.vector import VectorField, parse_vector, serialize_vector
+from paradedb.vector import (
+    PgVectorField,
+    VectorField,
+    parse_vector,
+    serialize_vector,
+    vector_opclass,
+)
 from tests.models import MockItem
 
 
@@ -472,10 +478,14 @@ class TestVectorFieldValidation:
     """Validation and serialization coverage for VectorField."""
 
     def test_db_type_with_dimensions(self) -> None:
-        assert VectorField(dimensions=384).db_type(connection) == "vector(384)"
+        assert VectorField(dimensions=384).db_type(connection) == "pdb.vector(384)"
+
+    def test_existing_pgvector_column(self) -> None:
+        assert PgVectorField(dimensions=3).db_type(connection) == "vector(3)"
+        assert vector_opclass("cosine", pgvector=True) == "vector_cosine_ops"
 
     def test_db_type_without_dimensions(self) -> None:
-        assert VectorField().db_type(connection) == "vector"
+        assert VectorField().db_type(connection) == "pdb.vector"
 
     @pytest.mark.parametrize("dimensions", [0, -1, True, 1.5, "3"])
     def test_invalid_dimensions_raise(self, dimensions: object) -> None:

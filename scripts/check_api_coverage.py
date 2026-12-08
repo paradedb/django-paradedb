@@ -131,6 +131,12 @@ def main() -> int:
         *(str(value) for value in types.values()),
         *ignored_functions,
         *ignored_types,
+        # The source scan picks up these pdb.* names from CREATE INDEX SQL.
+        # Allow them here because PostgreSQL operator classes aren't part of
+        # the function, operator, and type inventory in api.json5.
+        "pdb.vector_l2_ops",
+        "pdb.vector_cosine_ops",
+        "pdb.vector_ip_ops",
     }
     untracked_symbols = sorted(referenced_symbols - allowed_symbols)
 

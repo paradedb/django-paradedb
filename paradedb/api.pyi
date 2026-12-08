@@ -5,6 +5,9 @@ OP_OR: str
 OP_PHRASE: str
 OP_PROXIMITY: str
 OP_PROXIMITY_ORD: str
+OP_L2_DISTANCE: str
+OP_COSINE_DISTANCE: str
+OP_INNER_PRODUCT: str
 
 # Functions
 FN_ALL: str

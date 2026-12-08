@@ -1,4 +1,4 @@
-"""Native pgvector `vector` support for ParadeDB indexes."""
+"""Native `pdb.vector` support for ParadeDB indexes."""
 
 from __future__ import annotations
 
@@ -16,19 +16,21 @@ if TYPE_CHECKING:
 else:
     BaseField = models.Field
 
+from paradedb.api import OP_COSINE_DISTANCE, OP_INNER_PRODUCT, OP_L2_DISTANCE
+
 VECTOR_OPCLASSES: dict[str, str] = {
-    "l2": "vector_l2_ops",
-    "cosine": "vector_cosine_ops",
-    "ip": "vector_ip_ops",
+    "l2": "pdb.vector_l2_ops",
+    "cosine": "pdb.vector_cosine_ops",
+    "ip": "pdb.vector_ip_ops",
 }
 
 
-def vector_opclass(metric: str) -> str:
+def vector_opclass(metric: str, *, pgvector: bool = False) -> str:
     opclass = VECTOR_OPCLASSES.get(metric)
     if opclass is None:
         valid = ", ".join(sorted(VECTOR_OPCLASSES))
         raise ValueError(f"Vector metric must be one of: {valid}.")
-    return opclass
+    return opclass.removeprefix("pdb.") if pgvector else opclass
 
 
 def serialize_vector(value: Sequence[float]) -> str:
@@ -43,9 +45,10 @@ def parse_vector(value: str) -> list[float]:
 
 
 class VectorField(BaseField):
-    """pgvector ``vector(n)`` column."""
+    """ParadeDB ``pdb.vector(n)`` column."""
 
     description = "Vector"
+    vector_type = "pdb.vector"
 
     def __init__(
         self, *args: Any, dimensions: int | None = None, **kwargs: Any
@@ -67,8 +70,8 @@ class VectorField(BaseField):
 
     def db_type(self, connection: BaseDatabaseWrapper) -> str:  # noqa: ARG002
         if self.dimensions is None:
-            return "vector"
-        return f"vector({self.dimensions})"
+            return self.vector_type
+        return f"{self.vector_type}({self.dimensions})"
 
     def get_placeholder(
         self,
@@ -76,7 +79,7 @@ class VectorField(BaseField):
         compiler: SQLCompiler,  # noqa: ARG002
         connection: BaseDatabaseWrapper,  # noqa: ARG002
     ) -> str:
-        return "%s::vector"
+        return f"%s::{self.vector_type}"
 
     def get_prep_value(self, value: Any) -> str | None:
         if value is None or isinstance(value, str):
@@ -99,8 +102,14 @@ class VectorField(BaseField):
         return parse_vector(value)
 
 
+class PgVectorField(VectorField):
+    """An existing pgvector column."""
+
+    vector_type = "vector"
+
+
 class VectorDistance(Func):
-    """Base for pgvector distance operators usable in order_by()/annotate().
+    """Base for native vector distance operators usable in order_by()/annotate().
 
     The operator must match the metric of the ParadeDB index opclass on the
     column (``l2`` ↔ ``<->``, ``cosine`` ↔ ``<=>``, ``ip`` ↔ ``<#>``),
@@ -123,25 +132,36 @@ class VectorDistance(Func):
             else Value(list(vector), output_field=VectorField())
         )
         super().__init__(lhs, rhs)
+        self._literal_vector = not isinstance(vector, Combinable)
+
+    def resolve_expression(self, *args: Any, **kwargs: Any) -> Any:
+        resolved = super().resolve_expression(*args, **kwargs)
+        if self._literal_vector:
+            lhs, rhs = resolved.get_source_expressions()
+            if isinstance(lhs.output_field, PgVectorField):
+                resolved.set_source_expressions(
+                    [lhs, Value(rhs.value, output_field=PgVectorField())]
+                )
+        return resolved
 
 
-# pgvector operators reused verbatim by pg_search; not part of the pg_search
-# schema, so intentionally absent from api.json5 (schema-compat checks releases).
+# Vector distance operators.
 class L2Distance(VectorDistance):
-    arg_joiner = " <-> "
+    arg_joiner = f" {OP_L2_DISTANCE} "
 
 
 class CosineDistance(VectorDistance):
-    arg_joiner = " <=> "
+    arg_joiner = f" {OP_COSINE_DISTANCE} "
 
 
 class InnerProduct(VectorDistance):
-    arg_joiner = " <#> "
+    arg_joiner = f" {OP_INNER_PRODUCT} "
 
 
 __all__ = [
     "CosineDistance",
     "InnerProduct",
     "L2Distance",
+    "PgVectorField",
     "VectorField",
 ]

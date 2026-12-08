@@ -5,7 +5,10 @@
     "OP_OR":           "|||",
     "OP_PHRASE":       "###",
     "OP_PROXIMITY":    "##",
-    "OP_PROXIMITY_ORD": "##>"
+    "OP_PROXIMITY_ORD": "##>",
+    "OP_L2_DISTANCE":   "<->",
+    "OP_COSINE_DISTANCE": "<=>",
+    "OP_INNER_PRODUCT": "<#>"
   },
 
   "functions": {

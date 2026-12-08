@@ -47,8 +47,6 @@ The official [Django](https://www.djangoproject.com/) integration for ParadeDB. 
 | PostgreSQL           | 15+       |
 | ParadeDB / pg_search | 0.28.0+   |
 
-Use `PgVectorField` to map existing pgvector columns. `VectorField` creates a native `pdb.vector` column.
-
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, running tests, linting, and the PR workflow.

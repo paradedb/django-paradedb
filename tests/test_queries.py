@@ -54,6 +54,7 @@ from paradedb.search import (
     Phrase,
     PhrasePrefix,
     Proximity,
+    ProxNot,
     ProxRegex,
     RangeTerm,
     Regex,
@@ -644,6 +645,13 @@ class TestPhraseSearch:
 
 class TestProximitySearch:
     """Test Proximity search SQL generation."""
+
+    def test_proximity_exclusion(self) -> None:
+        queryset = MockItem.objects.filter(
+            description=ParadeDB(ProxNot("shoes", "running", pre_distance=0))
+        )
+        assert "pdb.prox_not(('shoes'), ('running'), 0, NULL)" in str(queryset.query)
+        _run_query(queryset)
 
     def test_proximity_unordered(self) -> None:
         queryset = MockItem.objects.filter(

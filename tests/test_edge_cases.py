@@ -475,7 +475,7 @@ class TestVectorFieldValidation:
         assert VectorField(dimensions=384).db_type(connection) == "pdb.vector(384)"
 
     def test_db_type_without_dimensions(self) -> None:
-        assert VectorField().db_type(connection) == "vector"
+        assert VectorField().db_type(connection) == "pdb.vector"
 
     @pytest.mark.parametrize("dimensions", [0, -1, True, 1.5, "3"])
     def test_invalid_dimensions_raise(self, dimensions: object) -> None:

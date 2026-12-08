@@ -18,6 +18,7 @@
     "FN_REGEX":            "pdb.regex",
     "FN_PROX_REGEX":       "pdb.prox_regex",
     "FN_PROX_ARRAY":       "pdb.prox_array",
+    "FN_PROX_NOT":         "pdb.prox_not",
     "FN_MORE_LIKE_THIS":   "pdb.more_like_this",
     "FN_EXISTS":           "pdb.exists",
     "FN_FUZZY_TERM":       "pdb.fuzzy_term",

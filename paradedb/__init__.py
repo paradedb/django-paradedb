@@ -56,6 +56,7 @@ __all__ = [
     "VectorField",
     "paradedb_index_segments",
     "paradedb_indexes",
+    "paradedb_synonym_expansion",
     "paradedb_vector_config",
     "paradedb_vector_estimator_info",
     "paradedb_vector_info",
@@ -79,6 +80,7 @@ _EXPORTS: dict[str, tuple[str, str]] = {
     "Snippets": ("paradedb.functions", "Snippets"),
     "paradedb_index_segments": ("paradedb.functions", "paradedb_index_segments"),
     "paradedb_indexes": ("paradedb.functions", "paradedb_indexes"),
+    "paradedb_synonym_expansion": ("paradedb.functions", "paradedb_synonym_expansion"),
     "paradedb_verify_all_indexes": (
         "paradedb.functions",
         "paradedb_verify_all_indexes",

@@ -32,8 +32,7 @@
     "pdb.expand_agg_expand_agg_finalize",
     "pdb.expand_agg_expand_agg_state",
 
-    // The check of the pdb.synonym_rule domain, and a diagnostic for synonym indexes.
-    "pdb.synonym_expansion",
+    // The check of the pdb.synonym_rule domain.
     "pdb.synonym_rule_is_valid",
 
     "pdb.alias_in",

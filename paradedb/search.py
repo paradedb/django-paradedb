@@ -41,6 +41,7 @@ from paradedb.api import (
     FN_PARSE,
     FN_PHRASE_PREFIX,
     FN_PROX_ARRAY,
+    FN_PROX_NOT,
     FN_PROX_REGEX,
     FN_RANGE_TERM,
     FN_REGEX,
@@ -394,7 +395,25 @@ class ProxRegex:
             _validate_non_negative_int("ProxRegex max_expansions", self.max_expansions)
 
 
-ProximityTerm: TypeAlias = str | ProxRegex | list["ProximityTerm"]
+@dataclass(frozen=True)
+class ProxNot:
+    """Exclude occurrences within the given proximity windows."""
+
+    include: ProximityNode | ProximityTerm
+    exclude: ProximityNode | ProximityTerm
+    pre_distance: int | None = None
+    post_distance: int | None = None
+
+    def __post_init__(self) -> None:
+        for name, distance in (
+            ("pre_distance", self.pre_distance),
+            ("post_distance", self.post_distance),
+        ):
+            if distance is not None:
+                _validate_non_negative_int(name, distance)
+
+
+ProximityTerm: TypeAlias = str | ProxRegex | ProxNot | list["ProximityTerm"]
 
 
 @dataclass(frozen=True)
@@ -405,7 +424,7 @@ class Proximity:
         self,
         term: ProximityTerm,
     ) -> None:
-        if not isinstance(term, (str, list, ProxRegex)):
+        if not isinstance(term, (str, list, ProxRegex, ProxNot)):
             raise TypeError("Proximity term must be strings or ProxRegex instances")
         object.__setattr__(self, "term", term)
 
@@ -863,6 +882,7 @@ QueryExpression: TypeAlias = (
     | TermSet
     | Phrase
     | ProximityNode
+    | ProxNot
     | Parse
     | PhrasePrefix
     | RegexPhrase
@@ -1018,7 +1038,7 @@ class ParadeDB(BaseExpression):
             return f"ARRAY[{', '.join(quoted)}]", []
         raise TypeError(f"Unsupported search value type. {value}")
 
-    def _render_proximity_node(self, node: ProximityNode) -> str:
+    def _render_proximity_node(self, node: ProximityNode | ProxNot) -> str:
         return f"{OP_SEARCH} ({self._render_proximity(node)})"
 
     def _render_proximity(self, item: ProximityNode | ProximityTerm) -> str:
@@ -1043,6 +1063,16 @@ class ParadeDB(BaseExpression):
             return (
                 f"{FN_PROX_REGEX}({_quote_term(term.pattern)}, {term.max_expansions})"
             )
+        if isinstance(term, ProxNot):
+            include = self._render_proximity(term.include)
+            exclude = self._render_proximity(term.exclude)
+            pre_distance = (
+                "NULL" if term.pre_distance is None else str(term.pre_distance)
+            )
+            post_distance = (
+                "NULL" if term.post_distance is None else str(term.post_distance)
+            )
+            return f"{FN_PROX_NOT}(({include}), ({exclude}), {pre_distance}, {post_distance})"
         if isinstance(term, list):
             parts = [self._render_proximity_term(x) for x in term]
             return f"{FN_PROX_ARRAY}({', '.join(parts)})"
@@ -1058,7 +1088,7 @@ class ParadeDB(BaseExpression):
                 term.terms[0] if len(term.terms) == 1 else term.terms, compiler
             )
             return f"{OP_PHRASE} {rendered}", params
-        if isinstance(term, ProximityNode):
+        if isinstance(term, ProximityNode | ProxNot):
             return self._render_proximity_node(term), []
         if isinstance(term, Parse):
             if _is_expansion(term.query):
@@ -1248,6 +1278,7 @@ __all__ = [
     "Parse",
     "Phrase",
     "PhrasePrefix",
+    "ProxNot",
     "ProxRegex",
     "Proximity",
     "RangeRelation",

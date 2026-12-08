@@ -17,7 +17,7 @@ from django.utils.deconstruct import deconstructible
 
 from paradedb.api import PDB_TYPE_TOKENIZER_ALIAS
 from paradedb.search import Tokenizer
-from paradedb.vector import VectorField, vector_opclass
+from paradedb.vector import PgVectorField, VectorField, vector_opclass
 
 if TYPE_CHECKING:
     ModelField = models.Field[Any, Any]
@@ -435,7 +435,10 @@ class ParadeDBIndex(models.Index):
                     raise ValueError(
                         f"Field {field_name!r} uses 'metric' but is not a VectorField."
                     )
-                expressions.append(f"{column} {vector_opclass(metric)}")
+                opclass = vector_opclass(
+                    metric, pgvector=isinstance(field, PgVectorField)
+                )
+                expressions.append(f"{column} {opclass}")
                 continue
 
             if native_json_fields is not None:

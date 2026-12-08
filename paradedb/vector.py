@@ -23,12 +23,12 @@ VECTOR_OPCLASSES: dict[str, str] = {
 }
 
 
-def vector_opclass(metric: str) -> str:
+def vector_opclass(metric: str, *, pgvector: bool = False) -> str:
     opclass = VECTOR_OPCLASSES.get(metric)
     if opclass is None:
         valid = ", ".join(sorted(VECTOR_OPCLASSES))
         raise ValueError(f"Vector metric must be one of: {valid}.")
-    return opclass
+    return opclass.removeprefix("pdb.") if pgvector else opclass
 
 
 def serialize_vector(value: Sequence[float]) -> str:
@@ -46,6 +46,7 @@ class VectorField(BaseField):
     """ParadeDB ``pdb.vector(n)`` column."""
 
     description = "Vector"
+    vector_type = "pdb.vector"
 
     def __init__(
         self, *args: Any, dimensions: int | None = None, **kwargs: Any
@@ -67,8 +68,8 @@ class VectorField(BaseField):
 
     def db_type(self, connection: BaseDatabaseWrapper) -> str:  # noqa: ARG002
         if self.dimensions is None:
-            return "pdb.vector"
-        return f"pdb.vector({self.dimensions})"
+            return self.vector_type
+        return f"{self.vector_type}({self.dimensions})"
 
     def get_placeholder(
         self,
@@ -76,7 +77,7 @@ class VectorField(BaseField):
         compiler: SQLCompiler,  # noqa: ARG002
         connection: BaseDatabaseWrapper,  # noqa: ARG002
     ) -> str:
-        return "%s::pdb.vector"
+        return f"%s::{self.vector_type}"
 
     def get_prep_value(self, value: Any) -> str | None:
         if value is None or isinstance(value, str):
@@ -97,6 +98,12 @@ class VectorField(BaseField):
         if value is None or isinstance(value, list):
             return value
         return parse_vector(value)
+
+
+class PgVectorField(VectorField):
+    """An existing pgvector column."""
+
+    vector_type = "vector"
 
 
 class VectorDistance(Func):
@@ -123,9 +130,20 @@ class VectorDistance(Func):
             else Value(list(vector), output_field=VectorField())
         )
         super().__init__(lhs, rhs)
+        self._literal_vector = not isinstance(vector, Combinable)
+
+    def resolve_expression(self, *args: Any, **kwargs: Any) -> Any:
+        resolved = super().resolve_expression(*args, **kwargs)
+        if self._literal_vector:
+            lhs, rhs = resolved.get_source_expressions()
+            if isinstance(lhs.output_field, PgVectorField):
+                resolved.set_source_expressions(
+                    [lhs, Value(rhs.value, output_field=PgVectorField())]
+                )
+        return resolved
 
 
-# Native vector distance operators.
+# Vector distance operators.
 class L2Distance(VectorDistance):
     arg_joiner = " <-> "
 
@@ -142,5 +160,6 @@ __all__ = [
     "CosineDistance",
     "InnerProduct",
     "L2Distance",
+    "PgVectorField",
     "VectorField",
 ]

@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-08
+
+### Added
+
+- Support for PostgreSQL 19.
+- Support for native `pdb.vector` columns alongside existing pgvector columns.
+- Support for proximity exclusion with `pdb.prox_not`.
+- Synonym expansion diagnostics for inspecting tokens and their alternatives.
+
+### Changed
+
+- **Breaking:** Require ParadeDB / pg_search 0.28.0 or newer.
+- The pgvector extension is now optional.
+- **Breaking:** `VectorField` now uses `pdb.vector`. Use `PgVectorField` to keep mapping an existing pgvector column.
+
 ## [0.18.0] - 2026-11-21
 
 ### Added
@@ -291,6 +306,7 @@ All notable changes to this project will be documented in this file. The format 
 - JSON field key indexing support
 - Full Django ORM integration with `Q` objects and standard filters
 
+[0.19.0]: https://github.com/paradedb/django-paradedb/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/paradedb/django-paradedb/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/paradedb/django-paradedb/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/paradedb/django-paradedb/compare/v0.15.0...v0.16.0

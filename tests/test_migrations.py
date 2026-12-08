@@ -15,7 +15,7 @@ from django.db.models import F, Q
 from django.db.models.functions import Lower
 
 from paradedb.indexes import IndexExpression, ParadeDBIndex
-from paradedb.search import All, ParadeDB, Tokenizer
+from paradedb.search import Tokenizer
 from paradedb.vector import CosineDistance, PgVectorField, VectorField
 
 pytestmark = [
@@ -225,9 +225,7 @@ def test_apply_and_unapply_create_model_migration(
         item = to_state.apps.get_model(app_label, f"MigratedItem_{tokenizer_name}")
         nearest = item.objects.create(title="nearest", embedding=[1.0, 0.0, 0.0])
         item.objects.create(title="other", embedding=[0.0, 1.0, 0.0])
-        top_k = item.objects.filter(id=ParadeDB(All())).order_by(
-            CosineDistance("embedding", [1.0, 0.0, 0.0])
-        )[:1]
+        top_k = item.objects.order_by(CosineDistance("embedding", [1.0, 0.0, 0.0]))[:1]
         assert "TopKScanExecState" in top_k.explain()
         assert list(top_k.values_list("id", flat=True)) == [nearest.pk]
 

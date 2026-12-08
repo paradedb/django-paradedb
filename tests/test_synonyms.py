@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 from django.db import connection, models
 
+from paradedb import paradedb_synonym_expansion
 from paradedb.search import (
     Boost,
     Expand,
@@ -119,6 +120,16 @@ def synonym_tables(paradedb_ready: None, django_db_blocker: Any) -> Iterator[Non
     yield
     with django_db_blocker.unblock(), connection.cursor() as cursor:
         cursor.execute("DROP TABLE IF EXISTS shop_synonyms, synonyms")
+
+
+@pytest.mark.usefixtures("synonym_tables")
+def test_inspects_synonym_expansion() -> None:
+    rows = paradedb_synonym_expansion("shop_synonyms_idx", "red sofa")
+
+    assert rows[0] == {"position": 0, "token": "red", "alternatives": ["red"]}
+    assert rows[1]["position"] == 1
+    assert rows[1]["token"] == "sofa"
+    assert "couch" in rows[1]["alternatives"]
 
 
 def _search(term: Any) -> Any:

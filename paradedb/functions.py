@@ -21,6 +21,7 @@ from paradedb.api import (
     FN_SNIPPET,
     FN_SNIPPET_POSITIONS,
     FN_SNIPPETS,
+    FN_SYNONYM_EXPANSION,
     FN_VERIFY_ALL_INDEXES,
     FN_VERIFY_INDEX,
 )
@@ -335,6 +336,17 @@ def paradedb_index_segments(
     )
 
 
+def paradedb_synonym_expansion(
+    index: str, input_text: str, *, using: str = DEFAULT_DB_ALIAS
+) -> list[dict[str, Any]]:
+    """Return the tokens and alternatives produced by a synonym index."""
+    return _execute_table_function(
+        f"SELECT * FROM {FN_SYNONYM_EXPANSION}(%s::regclass, %s)",
+        (index, input_text),
+        using=using,
+    )
+
+
 def paradedb_verify_index(
     index: str,
     *,
@@ -423,6 +435,7 @@ __all__ = [
     "Snippets",
     "paradedb_index_segments",
     "paradedb_indexes",
+    "paradedb_synonym_expansion",
     "paradedb_verify_all_indexes",
     "paradedb_verify_index",
 ]

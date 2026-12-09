@@ -135,16 +135,13 @@ def _validate_training_sample_ratio(value: Any) -> None:
         )
 
 
-def _render_native_json_fields_json(json_fields: dict[str, dict[str, Any]]) -> str:
-    return json.dumps(json_fields, separators=(",", ":"), sort_keys=True)
-
-
-def _validate_native_json_field_config(
+def _render_native_json_field(
     *,
+    column: str,
     field: ModelField,
     field_name: str,
     json_fields: Any,
-) -> dict[str, Any]:
+) -> str:
     if not isinstance(field, models.JSONField):
         raise ValueError(
             f"Field {field_name!r} uses 'json_fields' but is not a JSONField."
@@ -153,7 +150,21 @@ def _validate_native_json_field_config(
         raise ValueError(
             f"Field {field_name!r} 'json_fields' must be a dictionary of options."
         )
-    return cast(dict[str, Any], json_fields)
+    unsupported = sorted(set(json_fields) - {"fast"})
+    if unsupported:
+        raise ValueError(
+            f"Field {field_name!r} 'json_fields' options {unsupported} have no "
+            f"replacement in the ParadeDB index syntax. Only 'fast' is supported."
+        )
+    if not isinstance(json_fields.get("fast", False), bool):
+        raise ValueError(
+            f"Field {field_name!r} 'json_fields' option 'fast' must be a bool."
+        )
+    if not json_fields.get("fast", False):
+        return column
+    # The `json_fields` index option is deprecated. This cast gives the same field settings.
+    tokenizer = Tokenizer.unicode_words(options={"columnar": True})
+    return f"({column}::{tokenizer.render()})"
 
 
 @deconstructible(path="paradedb.indexes.IndexExpression")
@@ -320,14 +331,9 @@ class ParadeDBIndex(models.Index):
         table = schema_editor.quote_name(model._meta.db_table)
         index_name = schema_editor.quote_name(self.name)
 
-        expressions, json_fields = self._build_index_expressions(model, schema_editor)
+        expressions = self._build_index_expressions(model, schema_editor)
         expr_sql = ",\n    ".join(expressions)
         storage_params = []
-        if json_fields:
-            storage_params.append(
-                "json_fields="
-                + _quote_term(_render_native_json_fields_json(json_fields))
-            )
         for option in (
             "training_sample_ratio",
             "target_leaf_size",
@@ -401,9 +407,8 @@ class ParadeDBIndex(models.Index):
 
     def _build_index_expressions(
         self, model: type[models.Model], schema_editor: BaseDatabaseSchemaEditor
-    ) -> tuple[list[str], dict[str, dict[str, Any]]]:
+    ) -> list[str]:
         expressions: list[str] = []
-        json_fields: dict[str, dict[str, Any]] = {}
         for field_name, config in self.fields_config.items():
             field = model._meta.get_field(field_name)
             column_name: str = getattr(field, "column")  # noqa: B009
@@ -442,11 +447,21 @@ class ParadeDBIndex(models.Index):
                 continue
 
             if native_json_fields is not None:
-                expressions.append(column)
-                json_fields[field_name] = _validate_native_json_field_config(
-                    field=cast(ModelField, field),
-                    field_name=field_name,
-                    json_fields=native_json_fields,
+                if any(
+                    option is not None
+                    for option in (json_keys, tokenizers, tokenizer, alias)
+                ):
+                    raise ValueError(
+                        f"Field {field_name!r} cannot mix 'json_fields' with "
+                        f"'tokenizer', 'tokenizers', 'alias' or 'json_keys'."
+                    )
+                expressions.append(
+                    _render_native_json_field(
+                        column=column,
+                        field=cast(ModelField, field),
+                        field_name=field_name,
+                        json_fields=native_json_fields,
+                    )
                 )
                 continue
 
@@ -486,7 +501,7 @@ class ParadeDBIndex(models.Index):
                 self._build_computed_expression(idx_expr, model, schema_editor)
             )
 
-        return expressions, json_fields
+        return expressions
 
     def _build_computed_expression(
         self,

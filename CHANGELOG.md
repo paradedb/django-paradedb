@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+### Changed
+
+- The `json_fields` field config no longer writes the `json_fields` index option, which ParadeDB has deprecated. `{"fast": True}` is now emitted as `(column::pdb.unicode_words('columnar=true'))`, which gives the same field settings.
+- **Breaking:** `json_fields` accepts only `fast`. Other options, such as `expand_dots`, raise a `ValueError` because the index syntax has no replacement for them.
+- **Breaking:** `json_fields` together with `tokenizer`, `tokenizers`, `alias` or `json_keys` on the same field raises a `ValueError`. The tokenizer was ignored before.
+
 ## [0.19.0] - 2026-12-08
 
 ### Added

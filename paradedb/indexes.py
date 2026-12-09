@@ -135,38 +135,6 @@ def _validate_training_sample_ratio(value: Any) -> None:
         )
 
 
-def _render_native_json_field(
-    *,
-    column: str,
-    field: ModelField,
-    field_name: str,
-    json_fields: Any,
-) -> str:
-    if not isinstance(field, models.JSONField):
-        raise ValueError(
-            f"Field {field_name!r} uses 'json_fields' but is not a JSONField."
-        )
-    if not isinstance(json_fields, dict):
-        raise ValueError(
-            f"Field {field_name!r} 'json_fields' must be a dictionary of options."
-        )
-    unsupported = sorted(set(json_fields) - {"fast"})
-    if unsupported:
-        raise ValueError(
-            f"Field {field_name!r} 'json_fields' options {unsupported} have no "
-            f"replacement in the ParadeDB index syntax. Only 'fast' is supported."
-        )
-    if not isinstance(json_fields.get("fast", False), bool):
-        raise ValueError(
-            f"Field {field_name!r} 'json_fields' option 'fast' must be a bool."
-        )
-    if not json_fields.get("fast", False):
-        return column
-    # The `json_fields` index option is deprecated. This cast gives the same field settings.
-    tokenizer = Tokenizer.unicode_words(options={"columnar": True})
-    return f"({column}::{tokenizer.render()})"
-
-
 @deconstructible(path="paradedb.indexes.IndexExpression")
 @dataclass
 class IndexExpression:
@@ -418,19 +386,19 @@ class ParadeDBIndex(models.Index):
             tokenizers = config.get("tokenizers")
             tokenizer = config.get("tokenizer")
             alias = config.get("alias")
-            native_json_fields = config.get("json_fields")
             metric = config.get("metric")
+
+            if "json_fields" in config:
+                raise ValueError(
+                    f"Field {field_name!r} uses 'json_fields', which was removed. "
+                    f"Use 'tokenizer' with the 'columnar' option instead, such as "
+                    f"Tokenizer.unicode_words(options={{'columnar': True}})."
+                )
 
             if metric is not None:
                 if any(
                     option is not None
-                    for option in (
-                        json_keys,
-                        tokenizers,
-                        tokenizer,
-                        alias,
-                        native_json_fields,
-                    )
+                    for option in (json_keys, tokenizers, tokenizer, alias)
                 ):
                     raise ValueError(
                         f"Field {field_name!r} cannot mix 'metric' with tokenizer "
@@ -444,25 +412,6 @@ class ParadeDBIndex(models.Index):
                     metric, pgvector=isinstance(field, PgVectorField)
                 )
                 expressions.append(f"{column} {opclass}")
-                continue
-
-            if native_json_fields is not None:
-                if any(
-                    option is not None
-                    for option in (json_keys, tokenizers, tokenizer, alias)
-                ):
-                    raise ValueError(
-                        f"Field {field_name!r} cannot mix 'json_fields' with "
-                        f"'tokenizer', 'tokenizers', 'alias' or 'json_keys'."
-                    )
-                expressions.append(
-                    _render_native_json_field(
-                        column=column,
-                        field=cast(ModelField, field),
-                        field_name=field_name,
-                        json_fields=native_json_fields,
-                    )
-                )
                 continue
 
             if json_keys:

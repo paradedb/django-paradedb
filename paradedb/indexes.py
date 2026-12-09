@@ -378,13 +378,6 @@ class ParadeDBIndex(models.Index):
     ) -> list[str]:
         expressions: list[str] = []
         for field_name, config in self.fields_config.items():
-            if "json_fields" in config:
-                raise ValueError(
-                    f"Field {field_name!r} uses the removed 'json_fields' option. "
-                    "For columnar storage, use "
-                    'Tokenizer.unicode_words(options={"columnar": True}) as the tokenizer.'
-                )
-
             field = model._meta.get_field(field_name)
             column_name: str = getattr(field, "column")  # noqa: B009
             column: str = schema_editor.quote_name(column_name)

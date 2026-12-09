@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-09
+
 ### Removed
 
 - **Breaking:** Removed the `json_fields` field config, which wrote the `json_fields` index option that ParadeDB has deprecated. The key is now ignored. Use `"tokenizer": Tokenizer.unicode_words(options={"columnar": True})` on the JSON field, which gives the same field settings as `{"fast": True}`.
@@ -310,6 +312,7 @@ All notable changes to this project will be documented in this file. The format 
 - JSON field key indexing support
 - Full Django ORM integration with `Q` objects and standard filters
 
+[0.20.0]: https://github.com/paradedb/django-paradedb/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/paradedb/django-paradedb/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/paradedb/django-paradedb/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/paradedb/django-paradedb/compare/v0.16.0...v0.17.0

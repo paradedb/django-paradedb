@@ -82,10 +82,10 @@ def paradedb_ready(django_db_setup: object, django_db_blocker: object) -> None:
             "category, "
             "rating, "
             "in_stock, "
-            "metadata, "
+            "(metadata::pdb.unicode_words('columnar=true')), "
             "embedding pdb.vector_cosine_ops, "
             "(((description || ' ' || category)::pdb.simple('alias=combined')))"
-            ') WITH (json_fields=\'{"metadata":{"fast":true}}\');'
+            ");"
         )
         cursor.execute(
             "SELECT 1 FROM pg_indexes WHERE schemaname = 'public' AND indexname = 'mock_items_search_idx';"

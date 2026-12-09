@@ -84,20 +84,6 @@ def test_json_key_with_invalid_tokenizer_type_raises_type_error() -> None:
         index.create_sql(model=MockItem, schema_editor=DummySchemaEditor())
 
 
-def test_native_json_fields_on_non_json_field_raises_value_error() -> None:
-    index = ParadeDBIndex(
-        fields={
-            "id": {},
-            "description": {
-                "json_fields": {"fast": True},
-            },
-        },
-        name="mock_items_search_idx",
-    )
-    with pytest.raises(ValueError, match="is not a JSONField"):
-        index.create_sql(model=MockItem, schema_editor=DummySchemaEditor())
-
-
 def test_index_with_equivalent_tokenizers_compares_equal() -> None:
     left = ParadeDBIndex(
         fields={
@@ -257,16 +243,13 @@ class TestParadeDBIndex:
             == "CREATE INDEX \"mock_items_search_idx\" ON \"mock_items\"\nUSING paradedb (\n    \"id\",\n    ((\"metadata\"->>'title')::pdb.simple('alias=metadata_title','lowercase=true')),\n    ((\"metadata\"->>'brand')::pdb.simple('alias=metadata_brand'))\n)"
         )
 
-    def test_json_field_native_json_fields(self) -> None:
-        """Native json_fields config is emitted via WITH (...) and indexes the column."""
+    def test_json_field_columnar_tokenizer(self) -> None:
+        """A tokenizer with the columnar option casts the whole JSON column."""
         index = ParadeDBIndex(
             fields={
                 "id": {},
                 "metadata": {
-                    "json_fields": {
-                        "fast": True,
-                        "expand_dots": False,
-                    }
+                    "tokenizer": Tokenizer.unicode_words(options={"columnar": True})
                 },
             },
             name="mock_items_search_idx",
@@ -275,7 +258,7 @@ class TestParadeDBIndex:
         sql = str(index.create_sql(model=MockItem, schema_editor=schema_editor))
         assert (
             sql
-            == 'CREATE INDEX "mock_items_search_idx" ON "mock_items"\nUSING paradedb (\n    "id",\n    "metadata"\n)\nWITH (json_fields=\'{"metadata":{"expand_dots":false,"fast":true}}\')'
+            == 'CREATE INDEX "mock_items_search_idx" ON "mock_items"\nUSING paradedb (\n    "id",\n    ("metadata"::pdb.unicode_words(\'columnar=true\'))\n)'
         )
 
     def test_json_key_without_tokenizer_raises(self) -> None:
@@ -580,18 +563,6 @@ class TestParadeDBIndex:
             )
         )
         assert sql.startswith('CREATE INDEX CONCURRENTLY "mock_items_search_idx"')
-        assert sql.endswith('WHERE "description" IS NOT NULL')
-
-    def test_create_sql_with_native_json_fields_and_condition(self) -> None:
-        """json_fields and condition can both be emitted in the same CREATE INDEX."""
-        index = ParadeDBIndex(
-            fields={"id": {}, "metadata": {"json_fields": {"fast": True}}},
-            name="mock_items_search_idx",
-            condition=Q(description__isnull=False),
-        )
-        schema_editor = _schema_editor()
-        sql = str(index.create_sql(model=MockItem, schema_editor=schema_editor))
-        assert 'json_fields=\'{"metadata":{"fast":true}}\'' in sql
         assert sql.endswith('WHERE "description" IS NOT NULL')
 
     def test_create_sql_without_condition_no_where(self) -> None:

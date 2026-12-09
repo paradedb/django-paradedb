@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** Removed the `json_fields` field config, which wrote the `json_fields` index option that ParadeDB has deprecated. The key is now ignored. Use `"tokenizer": Tokenizer.unicode_words(options={"columnar": True})` on the JSON field, which gives the same field settings as `{"fast": True}`.
+
 ## [0.19.0] - 2026-12-08
 
 ### Added

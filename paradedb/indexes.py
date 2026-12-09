@@ -135,27 +135,6 @@ def _validate_training_sample_ratio(value: Any) -> None:
         )
 
 
-def _render_native_json_fields_json(json_fields: dict[str, dict[str, Any]]) -> str:
-    return json.dumps(json_fields, separators=(",", ":"), sort_keys=True)
-
-
-def _validate_native_json_field_config(
-    *,
-    field: ModelField,
-    field_name: str,
-    json_fields: Any,
-) -> dict[str, Any]:
-    if not isinstance(field, models.JSONField):
-        raise ValueError(
-            f"Field {field_name!r} uses 'json_fields' but is not a JSONField."
-        )
-    if not isinstance(json_fields, dict):
-        raise ValueError(
-            f"Field {field_name!r} 'json_fields' must be a dictionary of options."
-        )
-    return cast(dict[str, Any], json_fields)
-
-
 @deconstructible(path="paradedb.indexes.IndexExpression")
 @dataclass
 class IndexExpression:
@@ -320,14 +299,9 @@ class ParadeDBIndex(models.Index):
         table = schema_editor.quote_name(model._meta.db_table)
         index_name = schema_editor.quote_name(self.name)
 
-        expressions, json_fields = self._build_index_expressions(model, schema_editor)
+        expressions = self._build_index_expressions(model, schema_editor)
         expr_sql = ",\n    ".join(expressions)
         storage_params = []
-        if json_fields:
-            storage_params.append(
-                "json_fields="
-                + _quote_term(_render_native_json_fields_json(json_fields))
-            )
         for option in (
             "training_sample_ratio",
             "target_leaf_size",
@@ -401,9 +375,8 @@ class ParadeDBIndex(models.Index):
 
     def _build_index_expressions(
         self, model: type[models.Model], schema_editor: BaseDatabaseSchemaEditor
-    ) -> tuple[list[str], dict[str, dict[str, Any]]]:
+    ) -> list[str]:
         expressions: list[str] = []
-        json_fields: dict[str, dict[str, Any]] = {}
         for field_name, config in self.fields_config.items():
             field = model._meta.get_field(field_name)
             column_name: str = getattr(field, "column")  # noqa: B009
@@ -413,19 +386,12 @@ class ParadeDBIndex(models.Index):
             tokenizers = config.get("tokenizers")
             tokenizer = config.get("tokenizer")
             alias = config.get("alias")
-            native_json_fields = config.get("json_fields")
             metric = config.get("metric")
 
             if metric is not None:
                 if any(
                     option is not None
-                    for option in (
-                        json_keys,
-                        tokenizers,
-                        tokenizer,
-                        alias,
-                        native_json_fields,
-                    )
+                    for option in (json_keys, tokenizers, tokenizer, alias)
                 ):
                     raise ValueError(
                         f"Field {field_name!r} cannot mix 'metric' with tokenizer "
@@ -439,15 +405,6 @@ class ParadeDBIndex(models.Index):
                     metric, pgvector=isinstance(field, PgVectorField)
                 )
                 expressions.append(f"{column} {opclass}")
-                continue
-
-            if native_json_fields is not None:
-                expressions.append(column)
-                json_fields[field_name] = _validate_native_json_field_config(
-                    field=cast(ModelField, field),
-                    field_name=field_name,
-                    json_fields=native_json_fields,
-                )
                 continue
 
             if json_keys:
@@ -486,7 +443,7 @@ class ParadeDBIndex(models.Index):
                 self._build_computed_expression(idx_expr, model, schema_editor)
             )
 
-        return expressions, json_fields
+        return expressions
 
     def _build_computed_expression(
         self,

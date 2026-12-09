@@ -84,20 +84,6 @@ def test_json_key_with_invalid_tokenizer_type_raises_type_error() -> None:
         index.create_sql(model=MockItem, schema_editor=DummySchemaEditor())
 
 
-def test_json_fields_raises_value_error() -> None:
-    index = ParadeDBIndex(
-        fields={
-            "id": {},
-            "metadata": {
-                "json_fields": {"fast": True},
-            },
-        },
-        name="mock_items_search_idx",
-    )
-    with pytest.raises(ValueError, match="'json_fields', which was removed"):
-        index.create_sql(model=MockItem, schema_editor=DummySchemaEditor())
-
-
 def test_index_with_equivalent_tokenizers_compares_equal() -> None:
     left = ParadeDBIndex(
         fields={

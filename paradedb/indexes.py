@@ -388,13 +388,6 @@ class ParadeDBIndex(models.Index):
             alias = config.get("alias")
             metric = config.get("metric")
 
-            if "json_fields" in config:
-                raise ValueError(
-                    f"Field {field_name!r} uses 'json_fields', which was removed. "
-                    f"Use 'tokenizer' with the 'columnar' option instead, such as "
-                    f"Tokenizer.unicode_words(options={{'columnar': True}})."
-                )
-
             if metric is not None:
                 if any(
                     option is not None

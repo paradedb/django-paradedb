@@ -52,6 +52,15 @@ def test_tokenizers_mixed_with_top_level_tokenizer_config_raises_value_error() -
         index.create_sql(model=MockItem, schema_editor=DummySchemaEditor())
 
 
+def test_removed_json_fields_raises_value_error() -> None:
+    index = ParadeDBIndex(
+        fields={"id": {}, "metadata": {"json_fields": {"fast": True}}},
+        name="mock_items_search_idx",
+    )
+    with pytest.raises(ValueError, match=r"metadata.*json_fields.*columnar"):
+        index.create_sql(model=MockItem, schema_editor=DummySchemaEditor())
+
+
 def test_json_key_without_tokenizer_raises_value_error() -> None:
     index = ParadeDBIndex(
         fields={

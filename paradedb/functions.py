@@ -22,6 +22,9 @@ from paradedb.api import (
     FN_SNIPPET_POSITIONS,
     FN_SNIPPETS,
     FN_SYNONYM_EXPANSION,
+    FN_VECTOR_CONFIG,
+    FN_VECTOR_ESTIMATOR_INFO,
+    FN_VECTOR_INFO,
     FN_VERIFY_ALL_INDEXES,
     FN_VERIFY_INDEX,
 )
@@ -444,20 +447,20 @@ __all__ = [
 def paradedb_vector_info(
     index: str, field: str, *, using: str = DEFAULT_DB_ALIAS
 ) -> list[dict[str, Any]]:
-    """Return ``paradedb.vector_info()`` diagnostics for a vector index field."""
+    """Return ``pdb.vector_info()`` diagnostics for a vector index field."""
     params: list[Any] = [index, field]
     args = "%s::regclass, %s::text"
-    sql = f"SELECT * FROM paradedb.vector_info({args})"
+    sql = f"SELECT * FROM {FN_VECTOR_INFO}({args})"
     return _execute_table_function(sql, params, using=using)
 
 
 def paradedb_vector_config(
     index: str, field: str, *, using: str = DEFAULT_DB_ALIAS
 ) -> list[dict[str, Any]]:
-    """Return ``paradedb.vector_config()`` diagnostics for a vector index field."""
+    """Return ``pdb.vector_config()`` diagnostics for a vector index field."""
     params: list[Any] = [index, field]
     args = "%s::regclass, %s::text"
-    sql = f"SELECT * FROM paradedb.vector_config({args})"
+    sql = f"SELECT * FROM {FN_VECTOR_CONFIG}({args})"
     return _execute_table_function(sql, params, using=using)
 
 
@@ -468,7 +471,7 @@ def paradedb_vector_estimator_info(
     *,
     using: str = DEFAULT_DB_ALIAS,
 ) -> list[dict[str, Any]]:
-    """Return ``paradedb.vector_estimator_info()`` diagnostics for a vector index field."""
+    """Return ``pdb.vector_estimator_info()`` diagnostics for a vector index field."""
     params: list[Any] = [index, field]
     args = "%s::regclass, %s::text"
     if queries is not None:
@@ -479,5 +482,5 @@ def paradedb_vector_estimator_info(
             ]
         )
         args += ", %s::pdb.vector[]"
-    sql = f"SELECT * FROM paradedb.vector_estimator_info({args})"
+    sql = f"SELECT * FROM {FN_VECTOR_ESTIMATOR_INFO}({args})"
     return _execute_table_function(sql, params, using=using)

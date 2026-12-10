@@ -517,7 +517,7 @@ def test_vector_diagnostic_sql(function):
     ) as execute:
         getattr(functions, "paradedb_" + function)("search_idx", "embedding")
         execute.assert_called_once_with(
-            f"SELECT * FROM paradedb.{function}(%s::regclass, %s::text)",
+            f"SELECT * FROM pdb.{function}(%s::regclass, %s::text)",
             ["search_idx", "embedding"],
             using="default",
         )
@@ -531,7 +531,7 @@ def test_vector_estimator_query_sql():
     ) as execute:
         paradedb_vector_estimator_info("search_idx", "embedding", [[0.1, 0.2]])
         execute.assert_called_once_with(
-            "SELECT * FROM paradedb.vector_estimator_info(%s::regclass, %s::text, %s::pdb.vector[])",
+            "SELECT * FROM pdb.vector_estimator_info(%s::regclass, %s::text, %s::pdb.vector[])",
             ["search_idx", "embedding", ["[0.1,0.2]"]],
             using="default",
         )

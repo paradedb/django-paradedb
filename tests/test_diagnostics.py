@@ -15,7 +15,9 @@ from django.db import connection
 from paradedb.functions import (
     paradedb_index_segments,
     paradedb_indexes,
+    paradedb_vector_config,
     paradedb_vector_estimator_info,
+    paradedb_vector_info,
     paradedb_verify_all_indexes,
     paradedb_verify_index,
 )
@@ -498,7 +500,7 @@ def test_vector_diagnostic_sql(function):
         )
 
 
-def test_vector_estimator_uses_supplied_query():
+def test_quantized_vector_diagnostics():
     with connection.cursor() as cursor:
         cursor.execute("""
             CREATE TEMP TABLE estimator_items (id integer PRIMARY KEY, embedding pdb.vector(64));
@@ -508,6 +510,15 @@ def test_vector_estimator_uses_supplied_query():
             CREATE INDEX estimator_idx ON estimator_items USING paradedb (id, embedding pdb.vector_l2_ops)
             WITH (quantization='[1]');
         """)
+    (config,) = paradedb_vector_config("estimator_idx", "embedding")
+    segments = paradedb_vector_info("estimator_idx", "embedding")
+    assert config["quantized"]
+    assert segments
+    assert all(
+        row["vector_field"] == "embedding" and row["quantized"] == config["quantized"]
+        for row in segments
+    )
+
     rows = paradedb_vector_estimator_info("estimator_idx", "embedding", [[1.0] * 64])
     assert rows[0]["query_source"] == "provided"
     assert rows[0]["query_count"] == 1

@@ -1014,7 +1014,7 @@ class ParadeDB(BaseExpression):
         if isinstance(value, Fuzzy):
             rendered, params = ParadeDB._render_search_value(value.value, compiler)
             fuzzy_args = [str(value.distance)]
-            if value.prefix is not None:
+            if value.prefix is not None or value.transposition_cost_one is not None:
                 fuzzy_args.append("t" if value.prefix else "f")
             if value.transposition_cost_one is not None:
                 fuzzy_args.append("t" if value.transposition_cost_one else "f")

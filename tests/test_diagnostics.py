@@ -10,10 +10,12 @@ from unittest.mock import patch
 import pytest
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.db import connection
 
 from paradedb.functions import (
     paradedb_index_segments,
     paradedb_indexes,
+    paradedb_vector_estimator_info,
     paradedb_verify_all_indexes,
     paradedb_verify_index,
 )
@@ -64,7 +66,7 @@ def test_paradedb_indexes_command_parser_and_handle() -> None:
         ) as helper,
         patch.object(cmd_indexes, "write_json") as write,
     ):
-        command.handle(database="search")
+        command.handle(**vars(parsed))
     helper.assert_called_once_with(using="search")
     write.assert_called_once()
 
@@ -83,7 +85,7 @@ def test_paradedb_index_segments_command_parser_and_handle() -> None:
         ) as helper,
         patch.object(cmd_index_segments, "write_json") as write,
     ):
-        command.handle(index="my_idx", database="search")
+        command.handle(**vars(parsed))
     helper.assert_called_once_with(index="my_idx", using="search")
     write.assert_called_once()
 
@@ -120,16 +122,7 @@ def test_paradedb_verify_index_command_parser_and_handle() -> None:
         ) as helper,
         patch.object(cmd_verify_index, "write_json") as write,
     ):
-        command.handle(
-            index="my_idx",
-            heapallindexed=True,
-            sample_rate=0.25,
-            report_progress=True,
-            verbose=True,
-            on_error_stop=True,
-            segment_ids=[1, 3],
-            database="search",
-        )
+        command.handle(**vars(parsed))
     validate.assert_called_once_with(0.25)
     helper.assert_called_once_with(
         index="my_idx",
@@ -147,7 +140,6 @@ def test_paradedb_verify_index_command_parser_and_handle() -> None:
 def test_paradedb_verify_index_command_handle_without_sample_rate_skips_validation() -> (
     None
 ):
-    command = cmd_verify_index.Command()
     with (
         patch.object(cmd_verify_index, "validate_sample_rate") as validate,
         patch.object(
@@ -155,16 +147,7 @@ def test_paradedb_verify_index_command_handle_without_sample_rate_skips_validati
         ) as helper,
         patch.object(cmd_verify_index, "write_json"),
     ):
-        command.handle(
-            index="my_idx",
-            heapallindexed=False,
-            sample_rate=None,
-            report_progress=False,
-            verbose=False,
-            on_error_stop=False,
-            segment_ids=None,
-            database="default",
-        )
+        call_command("paradedb_verify_index", "my_idx")
     validate.assert_not_called()
     helper.assert_called_once()
 
@@ -199,15 +182,7 @@ def test_paradedb_verify_all_indexes_command_parser_and_handle() -> None:
         ) as helper,
         patch.object(cmd_verify_all, "write_json") as write,
     ):
-        command.handle(
-            schema_pattern="public",
-            index_pattern="%search%",
-            heapallindexed=True,
-            sample_rate=0.1,
-            report_progress=True,
-            on_error_stop=True,
-            database="search",
-        )
+        command.handle(**vars(parsed))
     validate.assert_called_once_with(0.1)
     helper.assert_called_once_with(
         schema_pattern="public",
@@ -523,15 +498,17 @@ def test_vector_diagnostic_sql(function):
         )
 
 
-def test_vector_estimator_query_sql():
-    from paradedb.functions import paradedb_vector_estimator_info
-
-    with patch(
-        "paradedb.functions._execute_table_function", return_value=[]
-    ) as execute:
-        paradedb_vector_estimator_info("search_idx", "embedding", [[0.1, 0.2]])
-        execute.assert_called_once_with(
-            "SELECT * FROM paradedb.vector_estimator_info(%s::regclass, %s::text, %s::pdb.vector[])",
-            ["search_idx", "embedding", ["[0.1,0.2]"]],
-            using="default",
-        )
+def test_vector_estimator_uses_supplied_query():
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            CREATE TEMP TABLE estimator_items (id integer PRIMARY KEY, embedding pdb.vector(64));
+            INSERT INTO estimator_items
+            SELECT i, (SELECT json_agg(sin(i * n))::text FROM generate_series(1,64) AS n)::pdb.vector
+            FROM generate_series(1,1500) AS i;
+            CREATE INDEX estimator_idx ON estimator_items USING paradedb (id, embedding pdb.vector_l2_ops)
+            WITH (quantization='[1]');
+        """)
+    rows = paradedb_vector_estimator_info("estimator_idx", "embedding", [[1.0] * 64])
+    assert rows[0]["query_source"] == "provided"
+    assert rows[0]["query_count"] == 1
+    assert rows[0]["sample_rows"] > 0

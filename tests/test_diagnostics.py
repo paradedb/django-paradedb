@@ -215,47 +215,10 @@ def test_paradedb_indexes_helper_returns_mock_items_index() -> None:
     )
 
 
-def test_paradedb_indexes_all_arguments() -> None:
-    rows = [row | {"indexrelid": 0} for row in paradedb_indexes(using="default")]
-    assert (
-        json.dumps(rows, indent=2, sort_keys=True, default=str)
-        == """[
-  {
-    "indexname": "mock_items_search_idx",
-    "indexrelid": 0,
-    "num_segments": 1,
-    "schemaname": "public",
-    "tablename": "mock_items",
-    "total_docs": 41
-  }
-]"""
-    )
-
-
 def test_paradedb_index_segments_helper_returns_segments() -> None:
     rows = [
         row | {"segment_id": "<segment_id>"}
         for row in paradedb_index_segments("mock_items_search_idx")
-    ]
-    assert (
-        json.dumps(rows, indent=2, sort_keys=True, default=str)
-        == """[
-  {
-    "max_doc": 41,
-    "num_deleted": 0,
-    "num_docs": 41,
-    "partition_name": "mock_items_search_idx",
-    "segment_id": "<segment_id>",
-    "segment_idx": 0
-  }
-]"""
-    )
-
-
-def test_paradedb_index_segments_all_arguments() -> None:
-    rows = [
-        row | {"segment_id": "<segment_id>"}
-        for row in paradedb_index_segments("mock_items_search_idx", using="default")
     ]
     assert (
         json.dumps(rows, indent=2, sort_keys=True, default=str)

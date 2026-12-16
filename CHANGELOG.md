@@ -4,10 +4,18 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-15
+
 ### Changed
 
 - **Breaking:** Require ParadeDB / pg_search 0.28.1 or newer.
 - `paradedb_vector_info`, `paradedb_vector_config` and `paradedb_vector_estimator_info` call the `pdb` functions in place of the `paradedb` ones, which ParadeDB has deprecated.
+
+### Fixed
+
+- Score whole rows without assuming a primary key.
+- Preserve fuzzy transposition settings when the prefix option is omitted.
+- Allow snippet options to be set independently.
 
 ## [0.20.0] - 2026-12-09
 
@@ -317,6 +325,7 @@ All notable changes to this project will be documented in this file. The format 
 - JSON field key indexing support
 - Full Django ORM integration with `Q` objects and standard filters
 
+[0.21.0]: https://github.com/paradedb/django-paradedb/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/paradedb/django-paradedb/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/paradedb/django-paradedb/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/paradedb/django-paradedb/compare/v0.17.0...v0.18.0

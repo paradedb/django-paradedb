@@ -72,7 +72,7 @@ def paradedb_ready(django_db_setup: object, django_db_blocker: object) -> None:
                 f"ParadeDB pg_search extension unavailable in target database: {exc}"
             )
         cursor.execute(
-            "CALL paradedb.create_paradedb_test_table(schema_name => 'public', table_name => 'mock_items');"
+            "CALL pdb.create_paradedb_test_table(schema_name => 'public', table_name => 'mock_items');"
         )
         cursor.execute("DROP INDEX IF EXISTS mock_items_search_idx;")
         cursor.execute(

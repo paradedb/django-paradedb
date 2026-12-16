@@ -494,7 +494,7 @@ def test_vector_diagnostic_sql(function):
     ) as execute:
         getattr(functions, "paradedb_" + function)("search_idx", "embedding")
         execute.assert_called_once_with(
-            f"SELECT * FROM paradedb.{function}(%s::regclass, %s::text)",
+            f"SELECT * FROM pdb.{function}(%s::regclass, %s::text)",
             ["search_idx", "embedding"],
             using="default",
         )

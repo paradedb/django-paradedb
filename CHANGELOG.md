@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** Require ParadeDB / pg_search 0.28.1 or newer.
+- `paradedb_vector_info`, `paradedb_vector_config` and `paradedb_vector_estimator_info` call the `pdb` functions in place of the `paradedb` ones, which ParadeDB has deprecated.
+
 ## [0.20.0] - 2026-12-09
 
 ### Removed

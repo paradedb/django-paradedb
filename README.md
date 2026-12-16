@@ -45,7 +45,7 @@ The official [Django](https://www.djangoproject.com/) integration for ParadeDB. 
 | Python               | 3.11+     |
 | Django               | 4.2+      |
 | PostgreSQL           | 15+       |
-| ParadeDB / pg_search | 0.28.0+   |
+| ParadeDB / pg_search | 0.28.1+   |
 
 ## Contributing
 

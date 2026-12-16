@@ -39,7 +39,10 @@
     "FN_INDEX_SEGMENTS":     "pdb.index_segments",
     "FN_SYNONYM_EXPANSION": "pdb.synonym_expansion",
     "FN_VERIFY_INDEX":       "pdb.verify_index",
-    "FN_VERIFY_ALL_INDEXES": "pdb.verify_all_indexes"
+    "FN_VERIFY_ALL_INDEXES": "pdb.verify_all_indexes",
+    "FN_VECTOR_INFO":        "pdb.vector_info",
+    "FN_VECTOR_CONFIG":      "pdb.vector_config",
+    "FN_VECTOR_ESTIMATOR_INFO": "pdb.vector_estimator_info"
   },
 
   "types": {

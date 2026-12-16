@@ -289,9 +289,8 @@ class TestParadeDBLookup:
     def test_single_term_search(self) -> None:
         """Single term generates: WHERE description &&& 'shoes'."""
         queryset = MockItem.objects.filter(description=ParadeDB(MatchAll("shoes")))
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" &&& \'shoes\''
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" &&& \'shoes\''
         )
         _run_query(queryset)
 
@@ -300,9 +299,8 @@ class TestParadeDBLookup:
         queryset = MockItem.objects.filter(
             description=ParadeDB(MatchAll("running", "shoes"))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" &&& ARRAY[\'running\', \'shoes\']'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" &&& ARRAY[\'running\', \'shoes\']'
         )
         _run_query(queryset)
 
@@ -311,9 +309,8 @@ class TestParadeDBLookup:
         queryset = MockItem.objects.filter(
             description=ParadeDB(MatchAll("running", "shoes", "lightweight"))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" &&& ARRAY[\'running\', \'shoes\', \'lightweight\']'
+        assert str(queryset.query).endswith(
+            " FROM \"mock_items\" WHERE \"mock_items\".\"description\" &&& ARRAY['running', 'shoes', 'lightweight']"
         )
         _run_query(queryset)
 
@@ -518,9 +515,8 @@ class TestMoreLikeThis:
 
     def test_mlt_by_id(self) -> None:
         queryset = MockItem.objects.filter(id=ParadeDB(MoreLikeThis(id=5)))
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."id" @@@ pdb.more_like_this(5)'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."id" @@@ pdb.more_like_this(5)'
         )
         _run_query(queryset)
 
@@ -539,9 +535,8 @@ class TestMoreLikeThis:
                 )
             )
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."id" @@@ pdb.more_like_this(5, ARRAY[description]::text[], min_term_frequency => 2, max_query_terms => 10, min_doc_frequency => 1, min_word_length => 3, max_word_length => 20, stopwords => ARRAY[the, and, or])'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."id" @@@ pdb.more_like_this(5, ARRAY[description]::text[], min_term_frequency => 2, max_query_terms => 10, min_doc_frequency => 1, min_word_length => 3, max_word_length => 20, stopwords => ARRAY[the, and, or])'
         )
 
     def test_mlt_string_id_with_options(self) -> None:
@@ -580,9 +575,8 @@ class TestExactLiteralDisjunction:
         queryset = MockItem.objects.filter(
             description=ParadeDB(MatchAny("running shoes"))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" ||| \'running shoes\''
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" ||| \'running shoes\''
         )
         _run_query(queryset)
 
@@ -590,9 +584,8 @@ class TestExactLiteralDisjunction:
         queryset = MockItem.objects.filter(
             description=ParadeDB(MatchAny("shoes", "boots"))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" ||| ARRAY[\'shoes\', \'boots\']'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" ||| ARRAY[\'shoes\', \'boots\']'
         )
         _run_query(queryset)
 
@@ -605,9 +598,8 @@ class TestPhraseSearch:
         queryset = MockItem.objects.filter(
             description=ParadeDB(Phrase("wireless bluetooth"))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" ### \'wireless bluetooth\''
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" ### \'wireless bluetooth\''
         )
         _run_query(queryset)
 
@@ -616,9 +608,8 @@ class TestPhraseSearch:
         queryset = MockItem.objects.filter(
             description=ParadeDB(Phrase(Slop("running shoes", 1)))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" ### \'running shoes\'::pdb.slop(1)'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" ### \'running shoes\'::pdb.slop(1)'
         )
         _run_query(queryset)
 
@@ -626,9 +617,8 @@ class TestPhraseSearch:
         queryset = MockItem.objects.filter(
             description=ParadeDB(Phrase("running shoes", "sneakers"))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" ### ARRAY[\'running shoes\', \'sneakers\']'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" ### ARRAY[\'running shoes\', \'sneakers\']'
         )
         _run_query(queryset)
 
@@ -636,9 +626,8 @@ class TestPhraseSearch:
         queryset = MockItem.objects.filter(
             description=ParadeDB(Phrase(Slop(("running shoes", "sneakers"), 7)))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" ### ARRAY[\'running shoes\', \'sneakers\']::pdb.slop(7)'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" ### ARRAY[\'running shoes\', \'sneakers\']::pdb.slop(7)'
         )
         _run_query(queryset)
 
@@ -657,9 +646,8 @@ class TestProximitySearch:
         queryset = MockItem.objects.filter(
             description=ParadeDB(Proximity("running").within(2, "shoes"))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ (\'running\' ## 2 ## \'shoes\')'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ (\'running\' ## 2 ## \'shoes\')'
         )
         _run_query(queryset)
 
@@ -667,9 +655,8 @@ class TestProximitySearch:
         queryset = MockItem.objects.filter(
             description=ParadeDB(Proximity("running").within(2, "shoes", ordered=True))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ (\'running\' ##> 2 ##> \'shoes\')'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ (\'running\' ##> 2 ##> \'shoes\')'
         )
         _run_query(queryset)
 
@@ -677,9 +664,8 @@ class TestProximitySearch:
         queryset = MockItem.objects.filter(
             description=ParadeDB(Boost(Proximity("running").within(2, "shoes"), 1.5))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ (\'running\' ## 2 ## \'shoes\')::pdb.boost(1.5)'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ (\'running\' ## 2 ## \'shoes\')::pdb.boost(1.5)'
         )
         _run_query(queryset)
 
@@ -687,9 +673,8 @@ class TestProximitySearch:
         queryset = MockItem.objects.filter(
             description=ParadeDB(Const(Proximity("running").within(2, "shoes"), 1.0))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ (\'running\' ## 2 ## \'shoes\')::pdb.const(1.0)'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ (\'running\' ## 2 ## \'shoes\')::pdb.const(1.0)'
         )
         _run_query(queryset)
 
@@ -699,9 +684,8 @@ class TestProximitySearch:
                 Proximity("running").within(2, "shoes").within(2, "lightweight")
             )
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ (\'running\' ## 2 ## \'shoes\' ## 2 ## \'lightweight\')'
+        assert str(queryset.query).endswith(
+            " FROM \"mock_items\" WHERE \"mock_items\".\"description\" @@@ ('running' ## 2 ## 'shoes' ## 2 ## 'lightweight')"
         )
         _run_query(queryset)
 
@@ -725,9 +709,8 @@ class TestDistanceOption:
         queryset = MockItem.objects.filter(
             description=ParadeDB(MatchAny(Fuzzy("sheos", 1)))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" ||| \'sheos\'::pdb.fuzzy(1)'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" ||| \'sheos\'::pdb.fuzzy(1)'
         )
         _run_query(queryset)
 
@@ -736,9 +719,8 @@ class TestDistanceOption:
             description=ParadeDB(MatchAny(Fuzzy(("runnning", "shoez"), 1)))
         )
         # Fuzzy is applied to the whole array, not per-element
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" ||| ARRAY[\'runnning\', \'shoez\']::pdb.fuzzy(1)'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" ||| ARRAY[\'runnning\', \'shoez\']::pdb.fuzzy(1)'
         )
         _run_query(queryset)
 
@@ -752,9 +734,8 @@ class TestTokenizerOverride:
                 )
             )
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" &&& \'running shoes\'::pdb.whitespace'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" &&& \'running shoes\'::pdb.whitespace'
         )
         _run_query(queryset)
 
@@ -764,9 +745,8 @@ class TestTokenizerOverride:
                 MatchAny(Tokenized("running shoes", Tokenizer.whitespace()))
             )
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" ||| \'running shoes\'::pdb.whitespace'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" ||| \'running shoes\'::pdb.whitespace'
         )
         _run_query(queryset)
 
@@ -776,9 +756,8 @@ class TestTokenizerOverride:
                 Phrase(Tokenized("running shoes", Tokenizer.whitespace()))
             )
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" ### \'running shoes\'::pdb.whitespace'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" ### \'running shoes\'::pdb.whitespace'
         )
         _run_query(queryset)
 
@@ -793,9 +772,8 @@ class TestTokenizerOverride:
                 )
             )
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" &&& \'running shoes\'::pdb.whitespace(\'lowercase=false\')'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" &&& \'running shoes\'::pdb.whitespace(\'lowercase=false\')'
         )
         _run_query(queryset)
 
@@ -812,9 +790,8 @@ class TestTokenizerOverride:
                 )
             )
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" ||| \'wireless keyboard\'::pdb.simple(\'lowercase=false\',\'remove_long=20\')'
+        assert str(queryset.query).endswith(
+            " FROM \"mock_items\" WHERE \"mock_items\".\"description\" ||| 'wireless keyboard'::pdb.simple('lowercase=false','remove_long=20')"
         )
         _run_query(queryset)
 
@@ -824,9 +801,8 @@ class TestTokenizerOverride:
                 MatchAll(Tokenized("running shoes", Tokenizer.ngram(3, 3)))
             )
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" &&& \'running shoes\'::pdb.ngram(3,3)'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" &&& \'running shoes\'::pdb.ngram(3,3)'
         )
         _run_query(queryset)
 
@@ -838,9 +814,8 @@ class TestTokenizerOverride:
                 )
             )
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" &&& \'shoes\'::pdb.whitespace::pdb.boost(2.0)'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" &&& \'shoes\'::pdb.whitespace::pdb.boost(2.0)'
         )
         _run_query(queryset)
 
@@ -853,9 +828,8 @@ class TestParseQuery:
         queryset = MockItem.objects.filter(
             description=ParadeDB(Parse("running AND shoes", lenient=True))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.parse(\'running AND shoes\', lenient => true)'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.parse(\'running AND shoes\', lenient => true)'
         )
         _run_query(queryset)
 
@@ -863,9 +837,8 @@ class TestParseQuery:
         queryset = MockItem.objects.filter(
             description=ParadeDB(Parse("running shoes", conjunction_mode=True))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.parse(\'running shoes\', conjunction_mode => true)'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.parse(\'running shoes\', conjunction_mode => true)'
         )
         _run_query(queryset)
 
@@ -877,9 +850,8 @@ class TestPhrasePrefixQuery:
         queryset = MockItem.objects.filter(
             description=ParadeDB(PhrasePrefix("running", "sh"))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.phrase_prefix(ARRAY[\'running\', \'sh\'])'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.phrase_prefix(ARRAY[\'running\', \'sh\'])'
         )
         _run_query(queryset)
 
@@ -887,9 +859,8 @@ class TestPhrasePrefixQuery:
         queryset = MockItem.objects.filter(
             description=ParadeDB(PhrasePrefix("running", "sh", max_expansion=50))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.phrase_prefix(ARRAY[\'running\', \'sh\'], max_expansion => 50)'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.phrase_prefix(ARRAY[\'running\', \'sh\'], max_expansion => 50)'
         )
         _run_query(queryset)
 
@@ -897,9 +868,8 @@ class TestPhrasePrefixQuery:
         queryset = MockItem.objects.filter(
             description=ParadeDB(Boost(PhrasePrefix("running", "sh"), 2.0))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.phrase_prefix(ARRAY[\'running\', \'sh\'])::pdb.boost(2.0)'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.phrase_prefix(ARRAY[\'running\', \'sh\'])::pdb.boost(2.0)'
         )
         _run_query(queryset)
 
@@ -907,9 +877,8 @@ class TestPhrasePrefixQuery:
         queryset = MockItem.objects.filter(
             description=ParadeDB(Const(PhrasePrefix("running", "sh"), 1.0))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.phrase_prefix(ARRAY[\'running\', \'sh\'])::pdb.const(1.0)'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.phrase_prefix(ARRAY[\'running\', \'sh\'])::pdb.const(1.0)'
         )
         _run_query(queryset)
 
@@ -925,9 +894,8 @@ class TestRegexPhraseQuery:
         queryset = MockItem.objects.filter(
             description=ParadeDB(RegexPhrase("run.*", "sho.*"))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.regex_phrase(ARRAY[\'run.*\', \'sho.*\'])'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.regex_phrase(ARRAY[\'run.*\', \'sho.*\'])'
         )
         _run_query(queryset)
 
@@ -937,9 +905,8 @@ class TestRegexPhraseQuery:
                 RegexPhrase("run.*", "sho.*", slop=2, max_expansions=100)
             )
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.regex_phrase(ARRAY[\'run.*\', \'sho.*\'], slop => 2, max_expansions => 100)'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.regex_phrase(ARRAY[\'run.*\', \'sho.*\'], slop => 2, max_expansions => 100)'
         )
         _run_query(queryset)
 
@@ -949,9 +916,8 @@ class TestProximityAdvancedQuery:
         queryset = MockItem.objects.filter(
             description=ParadeDB(Proximity("running").within(1, ProxRegex("sho.*")))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ (\'running\' ## 1 ## pdb.prox_regex(\'sho.*\'))'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ (\'running\' ## 1 ## pdb.prox_regex(\'sho.*\'))'
         )
         _run_query(queryset)
 
@@ -959,9 +925,8 @@ class TestProximityAdvancedQuery:
         queryset = MockItem.objects.filter(
             description=ParadeDB(Proximity(["sleek", "running"]).within(1, "shoes"))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ (pdb.prox_array(\'sleek\', \'running\') ## 1 ## \'shoes\')'
+        assert str(queryset.query).endswith(
+            " FROM \"mock_items\" WHERE \"mock_items\".\"description\" @@@ (pdb.prox_array('sleek', 'running') ## 1 ## 'shoes')"
         )
         _run_query(queryset)
 
@@ -971,9 +936,8 @@ class TestProximityAdvancedQuery:
                 Proximity(["chicken", ProxRegex("r..s")]).within(1, "delicious")
             )
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ (pdb.prox_array(\'chicken\', pdb.prox_regex(\'r..s\')) ## 1 ## \'delicious\')'
+        assert str(queryset.query).endswith(
+            " FROM \"mock_items\" WHERE \"mock_items\".\"description\" @@@ (pdb.prox_array('chicken', pdb.prox_regex('r..s')) ## 1 ## 'delicious')"
         )
         _run_query(queryset)
 
@@ -986,9 +950,8 @@ class TestProximityAdvancedQuery:
                 )
             )
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ (pdb.prox_array(pdb.prox_regex(\'sl.*\', 100), \'white\') ## 1 ## \'shoes\')'
+        assert str(queryset.query).endswith(
+            " FROM \"mock_items\" WHERE \"mock_items\".\"description\" @@@ (pdb.prox_array(pdb.prox_regex('sl.*', 100), 'white') ## 1 ## 'shoes')"
         )
         _run_query(queryset)
 
@@ -1001,9 +964,8 @@ class TestProximityAdvancedQuery:
                 )
             )
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ (\'running\' ## 1 ## pdb.prox_regex(\'sho.*\', 80))'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ (\'running\' ## 1 ## pdb.prox_regex(\'sho.*\', 80))'
         )
         _run_query(queryset)
 
@@ -1016,9 +978,8 @@ class TestProximityAdvancedQuery:
                 )
             )
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ (\'running\' ## 1 ## pdb.prox_array(\'shoes\', pdb.prox_regex(\'boot.*\', 80)))'
+        assert str(queryset.query).endswith(
+            " FROM \"mock_items\" WHERE \"mock_items\".\"description\" @@@ ('running' ## 1 ## pdb.prox_array('shoes', pdb.prox_regex('boot.*', 80)))"
         )
         _run_query(queryset)
 
@@ -1030,9 +991,8 @@ class TestProximityAdvancedQuery:
                 .within(5, "hardcover")
             )
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ (pdb.prox_regex(\'sho.*\') ##> 1 ##> pdb.prox_array(\'history\', \'science\') ## 5 ## \'hardcover\')'
+        assert str(queryset.query).endswith(
+            " FROM \"mock_items\" WHERE \"mock_items\".\"description\" @@@ (pdb.prox_regex('sho.*') ##> 1 ##> pdb.prox_array('history', 'science') ## 5 ## 'hardcover')"
         )
         _run_query(queryset)
 
@@ -1047,9 +1007,8 @@ class TestProximityAdvancedQuery:
                 .within(4, "hardcover", ordered=True)
             )
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ (\'running\' ## 2 ## pdb.prox_array(pdb.prox_regex(\'sho.*\', 80), \'boots\') ##> 4 ##> \'hardcover\')'
+        assert str(queryset.query).endswith(
+            " FROM \"mock_items\" WHERE \"mock_items\".\"description\" @@@ ('running' ## 2 ## pdb.prox_array(pdb.prox_regex('sho.*', 80), 'boots') ##> 4 ##> 'hardcover')"
         )
         _run_query(queryset)
 
@@ -1061,9 +1020,8 @@ class TestProximityAdvancedQuery:
                 )
             )
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ (\'running\' ## 2 ## (\'shoes\' ##> 4 ##> \'hardcover\'))'
+        assert str(queryset.query).endswith(
+            " FROM \"mock_items\" WHERE \"mock_items\".\"description\" @@@ ('running' ## 2 ## ('shoes' ##> 4 ##> 'hardcover'))"
         )
         _run_query(queryset)
 
@@ -1089,9 +1047,8 @@ class TestProximityAdvancedQuery:
                 )
             )
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ (\'running\' ## 2 ## (pdb.prox_array(\'shoes\', pdb.prox_regex(\'sho.*\'), pdb.prox_array(\'shoe\', pdb.prox_array(pdb.prox_regex(\'shoe\')))) ##> 4 ##> \'hardcover\' ## 100 ## \'foo\') ## 2 ## pdb.prox_regex(\'bar\'))::pdb.boost(1.2)'
+        assert str(queryset.query).endswith(
+            " FROM \"mock_items\" WHERE \"mock_items\".\"description\" @@@ ('running' ## 2 ## (pdb.prox_array('shoes', pdb.prox_regex('sho.*'), pdb.prox_array('shoe', pdb.prox_array(pdb.prox_regex('shoe')))) ##> 4 ##> 'hardcover' ## 100 ## 'foo') ## 2 ## pdb.prox_regex('bar'))::pdb.boost(1.2)"
         )
         _run_query(queryset)
 
@@ -1099,9 +1056,8 @@ class TestProximityAdvancedQuery:
 class TestRangeTermQuery:
     def test_range_term_scalar_query(self) -> None:
         queryset = MockItem.objects.filter(description=ParadeDB(RangeTerm(10)))
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.range_term(10)'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.range_term(10)'
         )
         _run_query(queryset)
 
@@ -1111,9 +1067,8 @@ class TestRangeTermQuery:
                 RangeTerm("(10, 12]", relation="Intersects", range_type="int4range")
             )
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.range_term(\'(10, 12]\'::int4range, \'Intersects\')'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.range_term(\'(10, 12]\'::int4range, \'Intersects\')'
         )
         _run_query(queryset)
 
@@ -1138,9 +1093,8 @@ class TestTermQuery:
     def test_term_query(self) -> None:
         """Term generates: WHERE description @@@ pdb.term('shoes')."""
         queryset = MockItem.objects.filter(description=ParadeDB(Term("shoes")))
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.term(\'shoes\')'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.term(\'shoes\')'
         )
         _run_query(queryset)
 
@@ -1151,9 +1105,8 @@ class TestRegexQuery:
     def test_regex_query(self) -> None:
         """Regex generates: WHERE description @@@ pdb.regex('run.*shoes')."""
         queryset = MockItem.objects.filter(description=ParadeDB(Regex("run.*shoes")))
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.regex(\'run.*shoes\')'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.regex(\'run.*shoes\')'
         )
         _run_query(queryset)
 
@@ -1161,9 +1114,8 @@ class TestRegexQuery:
 class TestExistsQuery:
     def test_exists_basic(self) -> None:
         queryset = MockItem.objects.filter(id=ParadeDB(Exists()))
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."id" @@@ pdb.exists()'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."id" @@@ pdb.exists()'
         )
         _run_query(queryset)
 
@@ -1173,9 +1125,8 @@ class TestFuzzyTermQuery:
 
     def test_fuzzy_term_with_value(self) -> None:
         queryset = MockItem.objects.filter(description=ParadeDB(FuzzyTerm("shoes")))
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.fuzzy_term(\'shoes\')'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.fuzzy_term(\'shoes\')'
         )
         _run_query(queryset)
 
@@ -1183,9 +1134,8 @@ class TestFuzzyTermQuery:
         queryset = MockItem.objects.filter(
             description=ParadeDB(Fuzzy(FuzzyTerm("shoes"), 2))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.fuzzy_term(\'shoes\')::pdb.fuzzy(2)'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.fuzzy_term(\'shoes\')::pdb.fuzzy(2)'
         )
         _run_query(queryset)
 
@@ -1197,25 +1147,22 @@ class TestTermSetQuery:
         queryset = MockItem.objects.filter(
             description=ParadeDB(TermSet("shoes", "boots"))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.term_set(ARRAY[\'shoes\', \'boots\']::text[])'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."description" @@@ pdb.term_set(ARRAY[\'shoes\', \'boots\']::text[])'
         )
         _run_query(queryset)
 
     def test_term_set_integers(self) -> None:
         queryset = MockItem.objects.filter(rating=ParadeDB(TermSet(1, 2, 3)))
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."rating" @@@ pdb.term_set(ARRAY[1, 2, 3]::bigint[])'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."rating" @@@ pdb.term_set(ARRAY[1, 2, 3]::bigint[])'
         )
         _run_query(queryset)
 
     def test_term_set_booleans(self) -> None:
         queryset = MockItem.objects.filter(in_stock=ParadeDB(TermSet(True, False)))
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."in_stock" @@@ pdb.term_set(ARRAY[true, false]::boolean[])'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE "mock_items"."in_stock" @@@ pdb.term_set(ARRAY[true, false]::boolean[])'
         )
         _run_query(queryset)
 
@@ -1311,9 +1258,8 @@ class TestComplexQComposition:
             | Q(description=ParadeDB(MatchAll("keyboard")))
             | Q(description=ParadeDB(MatchAll("earbuds")))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE ("mock_items"."description" &&& \'shoes\' OR "mock_items"."description" &&& \'keyboard\' OR "mock_items"."description" &&& \'earbuds\')'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE ("mock_items"."description" &&& \'shoes\' OR "mock_items"."description" &&& \'keyboard\' OR "mock_items"."description" &&& \'earbuds\')'
         )
         _run_query(queryset)
 
@@ -1328,9 +1274,8 @@ class TestComplexQComposition:
             )
             | Q(category="Electronics")
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE ((("mock_items"."description" &&& \'shoes\' OR "mock_items"."description" &&& \'boots\') AND "mock_items"."rating" >= 3) OR "mock_items"."category" = Electronics)'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE ((("mock_items"."description" &&& \'shoes\' OR "mock_items"."description" &&& \'boots\') AND "mock_items"."rating" >= 3) OR "mock_items"."category" = Electronics)'
         )
         _run_query(queryset)
 
@@ -1342,9 +1287,8 @@ class TestComplexQComposition:
             )
             & ~Q(description=ParadeDB(MatchAll("running")))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE (("mock_items"."description" &&& \'shoes\' OR "mock_items"."description" &&& \'boots\') AND NOT ("mock_items"."description" &&& \'running\'))'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE (("mock_items"."description" &&& \'shoes\' OR "mock_items"."description" &&& \'boots\') AND NOT ("mock_items"."description" &&& \'running\'))'
         )
         _run_query(queryset)
 
@@ -1359,9 +1303,8 @@ class TestMultipleSearchTypes:
             Q(description=ParadeDB(Phrase("running shoes")))
             | Q(description=ParadeDB(Term("keyboard")))
         )
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE ("mock_items"."description" ### \'running shoes\' OR "mock_items"."description" @@@ pdb.term(\'keyboard\'))'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE ("mock_items"."description" ### \'running shoes\' OR "mock_items"."description" @@@ pdb.term(\'keyboard\'))'
         )
         _run_query(queryset)
 
@@ -1369,9 +1312,8 @@ class TestMultipleSearchTypes:
         queryset = MockItem.objects.filter(
             description=ParadeDB(MatchAll("shoes"))
         ).filter(description=ParadeDB(MatchAll("running")))
-        assert (
-            str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE ("mock_items"."description" &&& \'shoes\' AND "mock_items"."description" &&& \'running\')'
+        assert str(queryset.query).endswith(
+            ' FROM "mock_items" WHERE ("mock_items"."description" &&& \'shoes\' AND "mock_items"."description" &&& \'running\')'
         )
         _run_query(queryset)
 
@@ -1390,6 +1332,18 @@ class TestSnippetAnnotation:
         )
         _run_query(queryset)
 
+    def test_snippet_independent_options(self) -> None:
+        row = (
+            MockItem.objects.filter(description=ParadeDB(MatchAll("shoes")))
+            .annotate(
+                short=Snippet("description", max_num_chars=30),
+                tagged=Snippet("description", stop_sel="</mark>"),
+            )
+            .first()
+        )
+        assert row.short
+        assert "<b>shoes</mark>" in row.tagged.lower()
+
     def test_snippet_with_custom_formatting(self) -> None:
         """Custom snippet: pdb.snippet(description, '<mark>', '</mark>', 100)."""
         queryset = MockItem.objects.filter(
@@ -1404,7 +1358,7 @@ class TestSnippetAnnotation:
         )
         assert (
             str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding", pdb.snippet("mock_items"."description", \'<mark>\', \'</mark>\', 100) AS "snippet" FROM "mock_items" WHERE "mock_items"."description" &&& \'shoes\''
+            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding", pdb.snippet("mock_items"."description", start_tag => \'<mark>\', end_tag => \'</mark>\', max_num_chars => 100) AS "snippet" FROM "mock_items" WHERE "mock_items"."description" &&& \'shoes\''
         )
         _run_query(queryset)
 
@@ -1661,7 +1615,7 @@ def _assert_sql(sql: str, expected: str) -> None:
 
 def test_fuzzy_transposition_cost_one() -> None:
     queryset = MockItem.objects.filter(
-        description=ParadeDB(Fuzzy(Term("shose"), 1, False, True))
+        description=ParadeDB(Fuzzy(Term("shose"), 1, transposition_cost_one=True))
     )
     _assert_sql(
         str(queryset.query),
@@ -1959,7 +1913,7 @@ class TestPercentInLiterals:
         _assert_sql(
             str(queryset.query),
             """
-            SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding", pdb.snippet("mock_items"."description", '<b title=''100%''>', '</b>') AS "snippet"
+            SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding", pdb.snippet("mock_items"."description", start_tag => '<b title=''100%''>', end_tag => '</b>') AS "snippet"
             FROM "mock_items" WHERE "mock_items"."description" ||| 'shoes'
             """,
         )

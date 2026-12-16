@@ -939,14 +939,14 @@ class TestVectorIndexOptions:
             name="mock_items_search_idx",
             training_sample_ratio=0.01,
             target_leaf_size=32,
-            partition_by=["id"],
+            partition_by=["embedding"],
             target_segment_count=8,
             quantization=[1, 4],
         )
         sql = str(index.create_sql(model=MockItem, schema_editor=_schema_editor()))
         assert (
             sql
-            == 'CREATE INDEX "mock_items_search_idx" ON "mock_items"\nUSING paradedb (\n    "id",\n    "embedding" pdb.vector_cosine_ops\n)\nWITH (training_sample_ratio=0.01, target_leaf_size=32, target_segment_count=8, partition_by=\'id\', quantization=\'[1,4]\')'
+            == 'CREATE INDEX "mock_items_search_idx" ON "mock_items"\nUSING paradedb (\n    "id",\n    "embedding" pdb.vector_cosine_ops\n)\nWITH (training_sample_ratio=0.01, target_leaf_size=32, target_segment_count=8, partition_by=\'embedding\', quantization=\'[1,4]\')'
         )
 
     def test_index_with_single_option(self) -> None:
@@ -1035,14 +1035,14 @@ class TestVectorIndexOptions:
             name="mock_items_search_idx",
             training_sample_ratio=0.01,
             target_leaf_size=32,
-            partition_by=["id"],
+            partition_by=["embedding"],
             target_segment_count=8,
             quantization=[1, 4],
         )
         _path, _args, kwargs = index.deconstruct()
         assert kwargs["training_sample_ratio"] == 0.01
         assert kwargs["target_leaf_size"] == 32
-        assert kwargs["partition_by"] == ["id"]
+        assert kwargs["partition_by"] == ["embedding"]
         assert kwargs["target_segment_count"] == 8
         assert kwargs["quantization"] == [1, 4]
 

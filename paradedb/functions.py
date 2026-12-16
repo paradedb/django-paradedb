@@ -66,9 +66,33 @@ class ScoreExplanation(Func):
         super().__init__(expression)
 
 
-class Snippet(Func):
-    """Snippet annotation."""
+class _SnippetBase(Func):
+    def __init__(self, field: str, **options: str | int | None) -> None:
+        self._options = options
+        super().__init__(F(field))
 
+    def as_sql(  # type: ignore[override]
+        self,
+        compiler: SQLCompiler,
+        _connection: BaseDatabaseWrapper,
+        **_extra_context: Any,
+    ) -> tuple[str, list[Any]]:
+        field_sql, params = compiler.compile(self.source_expressions[0])
+        if params:
+            raise ValueError(
+                f"{type(self).__name__} does not support parameterized fields."
+            )
+        args = [field_sql]
+        for key, value in self._options.items():
+            if value is None:
+                continue
+            name = f'"{key}"' if key in ("limit", "offset") else key
+            literal = _quote_term(value) if isinstance(value, str) else str(value)
+            args.append(f"{name} => {literal}")
+        return f"{self.function}({', '.join(args)})", []
+
+
+class Snippet(_SnippetBase):
     function = FN_SNIPPET
     output_field = CharField()
 
@@ -81,33 +105,12 @@ class Snippet(Func):
         max_num_chars: int | None = None,
     ) -> None:
         _validate_non_negative_int("max_num_chars", max_num_chars)
-        self._formatting = (start_sel, stop_sel, max_num_chars)
-        super().__init__(F(field))
-
-    def as_sql(  # type: ignore[override]
-        self,
-        compiler: SQLCompiler,
-        _connection: BaseDatabaseWrapper,
-        **_extra_context: Any,
-    ) -> tuple[str, list[Any]]:
-        field_sql, params = compiler.compile(self.source_expressions[0])
-        if params:
-            raise ValueError("Snippet does not support parameterized fields.")
-
-        args = [field_sql]
-        start_sel, stop_sel, max_num_chars = self._formatting
-        if start_sel is not None:
-            args.append(_quote_term(start_sel))
-        if stop_sel is not None:
-            args.append(_quote_term(stop_sel))
-        if max_num_chars is not None:
-            args.append(str(max_num_chars))
-
-        sql = f"{self.function}({', '.join(args)})"
-        return sql, []
+        super().__init__(
+            field, start_tag=start_sel, end_tag=stop_sel, max_num_chars=max_num_chars
+        )
 
 
-class Snippets(Func):
+class Snippets(_SnippetBase):
     function = FN_SNIPPETS
     output_field = ArrayField(base_field=CharField())
 
@@ -125,40 +128,15 @@ class Snippets(Func):
         _validate_non_negative_int("max_num_chars", max_num_chars)
         _validate_non_negative_int("limit", limit)
         _validate_non_negative_int("offset", offset)
-        self._start_tag = start_tag
-        self._end_tag = end_tag
-        self._max_num_chars = max_num_chars
-        self._limit = limit
-        self._offset = offset
-        self._sort_by = sort_by
-        super().__init__(F(field))
-
-    def as_sql(  # type: ignore[override]
-        self,
-        compiler: SQLCompiler,
-        _connection: BaseDatabaseWrapper,
-        **_extra_context: Any,
-    ) -> tuple[str, list[Any]]:
-        field_sql, params = compiler.compile(self.source_expressions[0])
-        if params:
-            raise ValueError("Snippets does not support parameterized fields.")
-
-        parts = [field_sql]
-        if self._start_tag is not None:
-            parts.append(f"start_tag => {_quote_term(self._start_tag)}")
-        if self._end_tag is not None:
-            parts.append(f"end_tag => {_quote_term(self._end_tag)}")
-        if self._max_num_chars is not None:
-            parts.append(f"max_num_chars => {self._max_num_chars}")
-        if self._limit is not None:
-            parts.append(f'"limit" => {self._limit}')
-        if self._offset is not None:
-            parts.append(f'"offset" => {self._offset}')
-        if self._sort_by is not None:
-            parts.append(f"sort_by => {_quote_term(self._sort_by)}")
-
-        sql = f"{self.function}({', '.join(parts)})"
-        return sql, []
+        super().__init__(
+            field,
+            start_tag=start_tag,
+            end_tag=end_tag,
+            max_num_chars=max_num_chars,
+            limit=limit,
+            offset=offset,
+            sort_by=sort_by,
+        )
 
 
 class SnippetPositions(Func):

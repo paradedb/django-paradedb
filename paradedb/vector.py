@@ -155,6 +155,8 @@ class CosineDistance(VectorDistance):
 
 
 class InnerProduct(VectorDistance):
+    """Negative inner product. Sort ascending for the largest inner products first."""
+
     arg_joiner = f" {OP_INNER_PRODUCT} "
 
 

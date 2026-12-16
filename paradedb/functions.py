@@ -8,7 +8,15 @@ from typing import Any, Literal
 from django.contrib.postgres.fields import ArrayField
 from django.db import DEFAULT_DB_ALIAS, connections
 from django.db.backends.base.base import BaseDatabaseWrapper
-from django.db.models import CharField, F, FloatField, Func, IntegerField, JSONField
+from django.db.models import (
+    CharField,
+    Expression,
+    F,
+    FloatField,
+    Func,
+    IntegerField,
+    JSONField,
+)
 from django.db.models.sql.compiler import SQLCompiler
 
 from paradedb.api import (
@@ -44,26 +52,30 @@ def _validate_non_negative_int(name: str, value: int | None) -> None:
         raise ValueError(f"{name} must be zero or positive.")
 
 
-class Score(Func):
+class _TableRow(Expression):
+    def as_sql(
+        self, compiler: SQLCompiler, _connection: BaseDatabaseWrapper
+    ) -> tuple[str, list[Any]]:
+        return compiler.quote_name_unless_alias(compiler.query.base_table), []
+
+
+class _ScoreFunction(Func):
+    def __init__(self, field: str | None = None) -> None:
+        super().__init__(F(field) if field is not None else _TableRow())
+
+
+class Score(_ScoreFunction):
     """BM25 score annotation."""
 
     function = FN_SCORE
     output_field = FloatField()
 
-    def __init__(self, field: str | None = None) -> None:
-        expression = F(field or "pk")
-        super().__init__(expression)
 
-
-class ScoreExplanation(Func):
+class ScoreExplanation(_ScoreFunction):
     """Explanation of the BM25 score, as a dict."""
 
     function = FN_EXPLAIN_SCORE
     output_field = JSONField()
-
-    def __init__(self, field: str | None = None) -> None:
-        expression = F(field or "pk")
-        super().__init__(expression)
 
 
 class _SnippetBase(Func):

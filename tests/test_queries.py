@@ -1171,13 +1171,13 @@ class TestScoreAnnotation:
     """Test Score annotation SQL generation."""
 
     def test_score_annotation(self) -> None:
-        """Score generates: SELECT ..., pdb.score(id) AS search_score."""
+        """Score generates: SELECT ..., pdb.score(mock_items) AS search_score."""
         queryset = MockItem.objects.filter(
             description=ParadeDB(MatchAll("running", "shoes"))
         ).annotate(search_score=Score())
         assert (
             str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding", pdb.score("mock_items"."id") AS "search_score" FROM "mock_items" WHERE "mock_items"."description" &&& ARRAY[\'running\', \'shoes\']'
+            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding", pdb.score("mock_items") AS "search_score" FROM "mock_items" WHERE "mock_items"."description" &&& ARRAY[\'running\', \'shoes\']'
         )
         _run_query(queryset)
 
@@ -1188,7 +1188,7 @@ class TestScoreAnnotation:
         ).annotate(search_score=Score(), explanation=ScoreExplanation())
         assert (
             str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding", pdb.score("mock_items"."id") AS "search_score", pdb.explain_score("mock_items"."id") AS "explanation" FROM "mock_items" WHERE "mock_items"."description" &&& \'shoes\''
+            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding", pdb.score("mock_items") AS "search_score", pdb.explain_score("mock_items") AS "explanation" FROM "mock_items" WHERE "mock_items"."description" &&& \'shoes\''
         )
         item = queryset.order_by("-search_score", "id")[0]
         assert item.explanation["value"] == item.search_score
@@ -1202,12 +1202,12 @@ class TestScoreAnnotation:
         )
         assert (
             str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding", pdb.score("mock_items"."id") AS "search_score" FROM "mock_items" WHERE "mock_items"."description" &&& \'shoes\' ORDER BY 9 DESC'
+            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding", pdb.score("mock_items") AS "search_score" FROM "mock_items" WHERE "mock_items"."description" &&& \'shoes\' ORDER BY 9 DESC'
         )
         _run_query(queryset)
 
     def test_score_filter(self) -> None:
-        """Filter by score: WHERE pdb.score(id) > 0."""
+        """Filter by score: WHERE pdb.score(mock_items) > 0."""
         queryset = (
             MockItem.objects.filter(description=ParadeDB(MatchAll("shoes")))
             .annotate(search_score=Score())
@@ -1215,7 +1215,7 @@ class TestScoreAnnotation:
         )
         assert (
             str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding", pdb.score("mock_items"."id") AS "search_score" FROM "mock_items" WHERE ("mock_items"."description" &&& \'shoes\' AND pdb.score("mock_items"."id") > 0.0)'
+            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding", pdb.score("mock_items") AS "search_score" FROM "mock_items" WHERE ("mock_items"."description" &&& \'shoes\' AND pdb.score("mock_items") > 0.0)'
         )
         _run_query(queryset)
 
@@ -1228,7 +1228,7 @@ class TestScoreAnnotation:
         )
         assert (
             str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding", pdb.score("mock_items"."id") AS "search_score" FROM "mock_items" WHERE ("mock_items"."description" &&& \'shoes\' AND pdb.score("mock_items"."id") >= 0.1 AND pdb.score("mock_items"."id") <= 100.0)'
+            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding", pdb.score("mock_items") AS "search_score" FROM "mock_items" WHERE ("mock_items"."description" &&& \'shoes\' AND pdb.score("mock_items") >= 0.1 AND pdb.score("mock_items") <= 100.0)'
         )
         _run_query(queryset)
 
@@ -1242,7 +1242,7 @@ class TestScoreAnnotation:
         )
         assert (
             str(queryset.query)
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding", pdb.score("mock_items"."id") AS "search_score", COALESCE(pdb.score("mock_items"."id"), 0.0) AS "safe_score" FROM "mock_items" WHERE "mock_items"."description" &&& \'shoes\''
+            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding", pdb.score("mock_items") AS "search_score", COALESCE(pdb.score("mock_items"), 0.0) AS "safe_score" FROM "mock_items" WHERE "mock_items"."description" &&& \'shoes\''
         )
         _run_query(queryset)
 

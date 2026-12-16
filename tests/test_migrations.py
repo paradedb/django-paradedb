@@ -14,8 +14,9 @@ from django.db.migrations.state import ProjectState
 from django.db.models import F, Q
 from django.db.models.functions import Lower
 
+from paradedb.functions import Score, ScoreExplanation
 from paradedb.indexes import IndexExpression, ParadeDBIndex
-from paradedb.search import Tokenizer
+from paradedb.search import MatchAll, ParadeDB, Tokenizer
 from paradedb.vector import CosineDistance, PgVectorField, VectorField
 
 pytestmark = [
@@ -181,7 +182,6 @@ def test_apply_and_unapply_create_model_migration(
             "indexes": [
                 ParadeDBIndex(
                     fields={
-                        "id": {},
                         "title": {"tokenizer": tokenizer},
                         "metadata": {
                             "json_keys": {
@@ -248,6 +248,12 @@ def test_apply_and_unapply_create_model_migration(
         connection.commit()
 
         item = to_state.apps.get_model(app_label, f"MigratedItem_{tokenizer_name}")
+        ranked = item.objects.filter(title=ParadeDB(MatchAll("test"))).annotate(
+            score=Score(), explanation=ScoreExplanation(), explicit=Score("title")
+        )
+        match = ranked.order_by("-score").first()
+        assert match.score == match.explicit > 0
+        assert match.explanation
         nearest = item.objects.create(title="nearest", embedding=[1.0, 0.0, 0.0])
         item.objects.create(title="other", embedding=[0.0, 1.0, 0.0])
         top_k = item.objects.order_by(CosineDistance("embedding", [1.0, 0.0, 0.0]))[:1]

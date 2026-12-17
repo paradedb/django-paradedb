@@ -15,7 +15,6 @@
   ],
 
   "functions": [
-    "pdb.agg_fn",
     "pdb.agg_placeholder_agg_placeholder_finalize",
     "pdb.agg_placeholder_agg_placeholder_state",
     "pdb.agg_placeholder_visibility_agg_placeholder_visibility_finalize",

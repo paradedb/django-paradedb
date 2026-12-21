@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+### Added
+
+- Search an indexed field alias with `MockItem.objects.filter(description=ParadeDB(MatchAny("shoes"), field_alias="description_simple"))`.
+
 ## [0.21.0] - 2026-12-15
 
 ### Changed

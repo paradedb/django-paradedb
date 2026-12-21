@@ -81,6 +81,25 @@ def _run_query(queryset) -> None:
         cursor.execute(sql, params)
 
 
+def test_search_field_alias() -> None:
+    queryset = MockItem.objects.filter(
+        description=ParadeDB(MatchAny("shoes"), field_alias="description_simple")
+    ).only("id")
+    assert str(queryset.query) == (
+        'SELECT "mock_items"."id" FROM "mock_items" WHERE '
+        """("mock_items"."description"::pdb.alias('description_simple')) ||| 'shoes'"""
+    )
+    assert list(queryset)
+
+
+def test_search_field_alias_quotes_special_characters() -> None:
+    queryset = MockItem.objects.filter(
+        description=ParadeDB(MatchAny("shoes"), field_alias="shoe's 10%")
+    )
+    sql, _ = queryset.query.sql_with_params()
+    assert "pdb.alias('shoe''s 10%%')" in sql
+
+
 class TestAggAnnotation:
     """Test Agg annotation SQL generation."""
 

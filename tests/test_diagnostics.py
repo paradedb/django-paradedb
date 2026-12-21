@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import datetime
 from io import StringIO
 from unittest.mock import patch
 
@@ -13,6 +14,7 @@ from django.core.management.base import CommandError
 from django.db import connection
 
 from paradedb.functions import (
+    paradedb_index_created_at,
     paradedb_index_segments,
     paradedb_indexes,
     paradedb_vector_config,
@@ -213,6 +215,11 @@ def test_paradedb_indexes_helper_returns_mock_items_index() -> None:
   }
 ]"""
     )
+
+
+def test_paradedb_index_created_at() -> None:
+    created_at = paradedb_index_created_at("public.mock_items_search_idx")
+    assert isinstance(created_at, datetime)
 
 
 def test_paradedb_index_segments_helper_returns_segments() -> None:

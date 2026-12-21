@@ -36,6 +36,7 @@
     "FN_AGG":                "pdb.agg",
     "FN_COMBINE_AGG":        "pdb.combine_agg",
     "FN_INDEXES":            "pdb.indexes",
+    "FN_INDEX_CREATED_AT":   "pdb.index_created_at",
     "FN_INDEX_SEGMENTS":     "pdb.index_segments",
     "FN_SYNONYM_EXPANSION": "pdb.synonym_expansion",
     "FN_VERIFY_INDEX":       "pdb.verify_index",

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from datetime import datetime
 from typing import Any, Literal
 
 from django.contrib.postgres.fields import ArrayField
@@ -23,6 +24,7 @@ from paradedb.api import (
     FN_AGG,
     FN_COMBINE_AGG,
     FN_EXPLAIN_SCORE,
+    FN_INDEX_CREATED_AT,
     FN_INDEX_SEGMENTS,
     FN_INDEXES,
     FN_SCORE,
@@ -320,6 +322,17 @@ def paradedb_indexes(*, using: str = DEFAULT_DB_ALIAS) -> list[dict[str, Any]]:
     return _execute_table_function(f"SELECT * FROM {FN_INDEXES}()", (), using=using)
 
 
+def paradedb_index_created_at(
+    index: str, *, using: str = DEFAULT_DB_ALIAS
+) -> datetime | None:
+    """Return the index creation time, if recorded."""
+    with connections[using].cursor() as cursor:
+        cursor.execute(f"SELECT {FN_INDEX_CREATED_AT}(%s::regclass)", (index,))
+        created_at: datetime | None
+        (created_at,) = cursor.fetchone()
+        return created_at
+
+
 def paradedb_index_segments(
     index: str, *, using: str = DEFAULT_DB_ALIAS
 ) -> list[dict[str, Any]]:
@@ -426,6 +439,7 @@ __all__ = [
     "Snippet",
     "SnippetPositions",
     "Snippets",
+    "paradedb_index_created_at",
     "paradedb_index_segments",
     "paradedb_indexes",
     "paradedb_synonym_expansion",

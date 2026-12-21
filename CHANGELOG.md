@@ -4,8 +4,11 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-20
+
 ### Added
 
+- Read the creation time of an index with `paradedb_index_created_at`. Older indexes may return a null timestamp.
 - Search an indexed field alias with `MockItem.objects.filter(description=ParadeDB(MatchAny("shoes"), field_alias="description_simple"))`.
 
 ## [0.21.0] - 2026-12-15
@@ -329,6 +332,7 @@ All notable changes to this project will be documented in this file. The format 
 - JSON field key indexing support
 - Full Django ORM integration with `Q` objects and standard filters
 
+[0.22.0]: https://github.com/paradedb/django-paradedb/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/paradedb/django-paradedb/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/paradedb/django-paradedb/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/paradedb/django-paradedb/compare/v0.18.0...v0.19.0

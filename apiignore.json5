@@ -376,7 +376,6 @@
     "pdb.find_ctid",
     "pdb.fsm_info",
     "pdb.fsm_size",
-    "pdb.index_created_at",
     "pdb.index_created_by",
     "pdb.index_fields",
     "pdb.index_info",

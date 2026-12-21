@@ -926,8 +926,9 @@ class ParadeDB(BaseExpression):
         TypeError: If query term types are mixed
     """
 
-    def __init__(self, term: TermType) -> None:
+    def __init__(self, term: TermType, *, field_alias: str | None = None) -> None:
         self._term = term
+        self._field_alias = field_alias
 
     @staticmethod
     def _source_expressions(value: Any) -> list[Any]:
@@ -982,6 +983,8 @@ class ParadeDB(BaseExpression):
         lhs_sql: str,
     ) -> tuple[str, list[object]]:
         rendered, params = self._render_term(self._term, compiler)
+        if self._field_alias is not None:
+            lhs_sql = f"({lhs_sql}::pdb.alias({_quote_term(self._field_alias)}))"
         return f"{lhs_sql} {rendered}", params
 
     @staticmethod

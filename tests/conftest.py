@@ -79,6 +79,7 @@ def paradedb_ready(django_db_setup: object, django_db_blocker: object) -> None:
             "CREATE INDEX mock_items_search_idx ON mock_items USING paradedb ("
             "id, "
             "description, "
+            "(description::pdb.simple('alias=description_simple')), "
             "category, "
             "rating, "
             "in_stock, "

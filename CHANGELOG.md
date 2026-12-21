@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file. The format 
 
 ### Added
 
+- Read the creation time of an index with `paradedb_index_created_at`. Older indexes may return a null timestamp.
 - Search an indexed field alias with `MockItem.objects.filter(description=ParadeDB(MatchAny("shoes"), field_alias="description_simple"))`.
 
 ## [0.21.0] - 2026-12-15

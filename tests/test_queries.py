@@ -1176,7 +1176,10 @@ class TestTermSetQuery:
         assert str(queryset.query).endswith(
             ' FROM "mock_items" WHERE "mock_items"."rating" @@@ pdb.term_set(ARRAY[1, 2, 3]::bigint[])'
         )
-        _run_query(queryset)
+        expected = MockItem.objects.filter(rating__in=[1, 2, 3])
+        assert set(queryset.values_list("id", flat=True)) == set(
+            expected.values_list("id", flat=True)
+        )
 
     def test_term_set_booleans(self) -> None:
         queryset = MockItem.objects.filter(in_stock=ParadeDB(TermSet(True, False)))

@@ -80,6 +80,8 @@ def paradedb_ready(django_db_setup: object, django_db_blocker: object) -> None:
             "id, "
             "description, "
             "(description::pdb.simple('alias=description_simple')), "
+            "(lower(description)::pdb.literal('alias=literal_description')), "
+            "created_at, weight_range, "
             "category, "
             "rating, "
             "in_stock, "

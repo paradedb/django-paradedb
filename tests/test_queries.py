@@ -413,9 +413,8 @@ class TestSearchTermInSubquery:
             ).values("pk")
         )
         assert (
-            # Django 4.2 omits the selected-column alias added by newer versions.
-            str(queryset.query).replace('"U0"', "U0").replace(' AS "pk"', "")
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."id" IN (SELECT U0."id" FROM "mock_items" U0 WHERE U0."description" &&& \'shoes\')'
+            str(queryset.query).replace('"U0"', "U0")
+            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."id" IN (SELECT U0."id" AS "pk" FROM "mock_items" U0 WHERE U0."description" &&& \'shoes\')'
         )
         _run_query(queryset)
 
@@ -426,9 +425,8 @@ class TestSearchTermInSubquery:
             ).values("pk")
         )
         assert (
-            # Django 4.2 omits the selected-column alias added by newer versions.
-            str(queryset.query).replace('"U0"', "U0").replace(' AS "pk"', "")
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."id" IN (SELECT U0."id" FROM "mock_items" U0 WHERE U0."description" @@@ pdb.term(TRIM(U0."category")))'
+            str(queryset.query).replace('"U0"', "U0")
+            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."id" IN (SELECT U0."id" AS "pk" FROM "mock_items" U0 WHERE U0."description" @@@ pdb.term(TRIM(U0."category")))'
         )
         _run_query(queryset)
 
@@ -439,9 +437,8 @@ class TestSearchTermInSubquery:
             ).values("pk")
         )
         assert (
-            # Django 4.2 omits the selected-column alias added by newer versions.
-            str(queryset.query).replace('"U0"', "U0").replace(' AS "pk"', "")
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."id" IN (SELECT U0."id" FROM "mock_items" U0 WHERE U0."description" @@@ pdb.term(U0."category"))'
+            str(queryset.query).replace('"U0"', "U0")
+            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."id" IN (SELECT U0."id" AS "pk" FROM "mock_items" U0 WHERE U0."description" @@@ pdb.term(U0."category"))'
         )
         _run_query(queryset)
 
@@ -452,9 +449,8 @@ class TestSearchTermInSubquery:
             ).values("pk")
         )
         assert (
-            # Django 4.2 omits the selected-column alias added by newer versions.
-            str(queryset.query).replace('"U0"', "U0").replace(' AS "pk"', "")
-            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."id" IN (SELECT U0."id" FROM "mock_items" U0 WHERE U0."description" @@@ pdb.term(TRIM(U0."category"))::pdb.boost(2.0))'
+            str(queryset.query).replace('"U0"', "U0")
+            == 'SELECT "mock_items"."id", "mock_items"."description", "mock_items"."category", "mock_items"."rating", "mock_items"."in_stock", "mock_items"."created_at", "mock_items"."metadata", "mock_items"."embedding" FROM "mock_items" WHERE "mock_items"."id" IN (SELECT U0."id" AS "pk" FROM "mock_items" U0 WHERE U0."description" @@@ pdb.term(TRIM(U0."category"))::pdb.boost(2.0))'
         )
         _run_query(queryset)
 

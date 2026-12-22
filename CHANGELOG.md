@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** Dropped support for Django versions before 5.2.
+
 ## [0.22.0] - 2026-12-20
 
 ### Added

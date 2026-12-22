@@ -7,7 +7,6 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, cast
 
-import django
 from django.db import models
 from django.db.backends.base.schema import BaseDatabaseSchemaEditor
 from django.db.backends.ddl_references import Statement
@@ -23,9 +22,6 @@ if TYPE_CHECKING:
     ModelField = models.Field[Any, Any]
 else:
     ModelField = models.Field
-
-
-_QUOTE_VALUE_DOUBLES_PERCENT = django.VERSION < (5, 0)
 
 
 def _quote_term(value: str) -> str:
@@ -47,11 +43,7 @@ def _render_sql_arg(value: Any) -> str:
 
 def _quote_compiled_param(value: Any, schema_editor: BaseDatabaseSchemaEditor) -> str:
     try:
-        quoted = schema_editor.quote_value(value)
-        # Django 4.2 quotes strings for another interpolation pass.
-        if _QUOTE_VALUE_DOUBLES_PERCENT and isinstance(value, str):
-            quoted = quoted.replace("%%", "%")
-        return quoted
+        return schema_editor.quote_value(value)
     except NotImplementedError:
         return _render_sql_arg(value)
 

@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-21
+
+### Removed
+
+- **Breaking:** Dropped support for Django versions before 5.2.
+
 ## [0.22.0] - 2026-12-20
 
 ### Added
@@ -332,6 +338,7 @@ All notable changes to this project will be documented in this file. The format 
 - JSON field key indexing support
 - Full Django ORM integration with `Q` objects and standard filters
 
+[0.23.0]: https://github.com/paradedb/django-paradedb/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/paradedb/django-paradedb/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/paradedb/django-paradedb/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/paradedb/django-paradedb/compare/v0.19.0...v0.20.0

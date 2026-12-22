@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "django-paradedb"
-version = "0.22.0"
+version = "0.23.0"
 description = "The official Django integration for ParadeDB."
 readme = "README.md"
 license = "MIT"
@@ -31,7 +31,6 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Web Environment",
     "Framework :: Django",
-    "Framework :: Django :: 4.2",
     "Framework :: Django :: 5.2",
     "Framework :: Django :: 6.0",
     "Intended Audience :: Developers",
@@ -50,7 +49,7 @@ classifiers = [
     "Topic :: Text Processing :: Indexing",
 ]
 dependencies = [
-    "Django>=4.2",
+    "Django>=5.2",
     "json5>=0.10",
 ]
 

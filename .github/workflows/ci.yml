@@ -78,10 +78,6 @@ jobs:
       matrix:
         postgres-version: ["15", "16", "17", "18", "19"]
         runtime:
-          - django-version: "4.2"
-            python-version: "3.11"
-          - django-version: "4.2"
-            python-version: "3.12"
           - django-version: "5.2"
             python-version: "3.11"
           - django-version: "5.2"

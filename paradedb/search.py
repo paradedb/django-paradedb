@@ -1256,6 +1256,19 @@ class ParadeDBExact(Exact):  # type: ignore[type-arg]
         return result[0], list(result[1])
 
 
+# Django's PostgreSQL fields require a driver even when only compiling SQL.
+try:
+    from django.contrib.postgres.fields import ArrayField, array
+except ModuleNotFoundError as exc:
+    if exc.name not in {"psycopg", "psycopg2"}:
+        raise
+else:
+
+    @ArrayField.register_lookup
+    class _ParadeDBArrayExact(ParadeDBExact, array.ArrayExact):  # type: ignore[name-defined, misc]
+        """Preserve Django's array casts for ordinary equality comparisons."""
+
+
 Field.register_lookup(ParadeDBExact)
 TextField.register_lookup(ParadeDBExact)
 CharField.register_lookup(ParadeDBExact)

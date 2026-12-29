@@ -8,7 +8,6 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime
 from typing import Any, Literal, TypeAlias
 
-from django.contrib.postgres.fields import ArrayField, array
 from django.core.exceptions import EmptyResultSet
 from django.db.backends.base.base import BaseDatabaseWrapper
 from django.db.models import (
@@ -1257,9 +1256,17 @@ class ParadeDBExact(Exact):  # type: ignore[type-arg]
         return result[0], list(result[1])
 
 
-@ArrayField.register_lookup
-class _ParadeDBArrayExact(ParadeDBExact, array.ArrayExact):  # type: ignore[name-defined, misc]
-    """Handle ParadeDB expressions while preserving Django's array casts for equality."""
+# Django's PostgreSQL fields require a driver even when only compiling SQL.
+try:
+    from django.contrib.postgres.fields import ArrayField, array
+except ModuleNotFoundError as exc:
+    if exc.name not in {"psycopg", "psycopg2"}:
+        raise
+else:
+
+    @ArrayField.register_lookup
+    class _ParadeDBArrayExact(ParadeDBExact, array.ArrayExact):  # type: ignore[name-defined, misc]
+        """Preserve Django's array casts for ordinary equality comparisons."""
 
 
 Field.register_lookup(ParadeDBExact)

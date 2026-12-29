@@ -43,6 +43,7 @@ from paradedb.search import (
     All,
     Boost,
     Const,
+    DisMax,
     Exists,
     Fuzzy,
     FuzzyTerm,
@@ -79,6 +80,25 @@ def _run_query(queryset) -> None:
     sql, params = queryset.query.sql_with_params()
     with connection.cursor() as cursor:
         cursor.execute(sql, params)
+
+
+def test_dismax() -> None:
+    shoes = Q(description=ParadeDB(MatchAny("shoes")))
+    footwear = Q(category=ParadeDB(MatchAny("footwear")))
+    query = MockItem.objects.filter(DisMax(shoes, footwear, tie_breaker=0.2))
+    sql = str(query.query)
+    assert " OR " in sql and "::pdb.dismax(0.2)" in sql
+    _run_query(query)
+    with pytest.raises(ValueError):
+        DisMax(shoes, footwear, tie_breaker=1.1)
+
+
+def test_json_dynamic() -> None:
+    assert Tokenizer.json_dynamic(
+        "match_key(it's)=literal", "fallback_tokenizer=simple"
+    ).render() == (
+        "pdb.json_dynamic('match_key(it''s)=literal','fallback_tokenizer=simple')"
+    )
 
 
 def test_search_field_alias() -> None:

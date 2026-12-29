@@ -47,6 +47,8 @@
   },
 
   "types": {
+    "PDB_TYPE_DISMAX": "pdb.dismax",
+    "PDB_TYPE_TOKENIZER_JSON_DYNAMIC": "pdb.json_dynamic",
     "PDB_TYPE_BOOST": "pdb.boost",
     "PDB_TYPE_CONST": "pdb.const",
     "PDB_TYPE_FUZZY": "pdb.fuzzy",

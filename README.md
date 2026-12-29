@@ -47,6 +47,8 @@ The official [Django](https://www.djangoproject.com/) integration for ParadeDB. 
 | PostgreSQL           | 15+       |
 | ParadeDB / pg_search | 0.28.1+   |
 
+Disjunction max (`pdb.dismax`) and dynamic JSON indexing (`pdb.json_dynamic`) require ParadeDB 0.28.5 or later.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, running tests, linting, and the PR workflow.

@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed `ArrayField` filters such as `filter(tags=ParadeDB(Term("office")))` raising `NotImplementedError`.
+
 ## [0.23.0] - 2026-12-21
 
 ### Removed

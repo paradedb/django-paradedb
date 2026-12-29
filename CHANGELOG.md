@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-29
+
 ### Added
 
 - Combine search predicates with `pdb.dismax` and an optional tie breaker.
@@ -347,6 +349,7 @@ All notable changes to this project will be documented in this file. The format 
 - JSON field key indexing support
 - Full Django ORM integration with `Q` objects and standard filters
 
+[0.24.0]: https://github.com/paradedb/django-paradedb/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/paradedb/django-paradedb/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/paradedb/django-paradedb/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/paradedb/django-paradedb/compare/v0.20.0...v0.21.0

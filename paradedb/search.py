@@ -56,12 +56,14 @@ from paradedb.api import (
     OP_SEARCH,
     PDB_TYPE_BOOST,
     PDB_TYPE_CONST,
+    PDB_TYPE_DISMAX,
     PDB_TYPE_FUZZY,
     PDB_TYPE_SLOP,
     PDB_TYPE_TOKENIZER_CHINESE_COMPATIBLE,
     PDB_TYPE_TOKENIZER_EDGE_NGRAM,
     PDB_TYPE_TOKENIZER_ICU,
     PDB_TYPE_TOKENIZER_JIEBA,
+    PDB_TYPE_TOKENIZER_JSON_DYNAMIC,
     PDB_TYPE_TOKENIZER_LINDERA,
     PDB_TYPE_TOKENIZER_LITERAL,
     PDB_TYPE_TOKENIZER_LITERAL_NORMALIZED,
@@ -181,6 +183,10 @@ class Tokenizer:
             and self.positional_arguments == other.positional_arguments
             and self.options == other.options
         )
+
+    @staticmethod
+    def json_dynamic(first_rule: str, *rules: str) -> Tokenizer:
+        return Tokenizer(PDB_TYPE_TOKENIZER_JSON_DYNAMIC, (first_rule, *rules))
 
     @staticmethod
     def unicode_words(
@@ -700,6 +706,26 @@ class Expand(Subquery):
         # picking the partial synonym index, so the values go in as literals.
         composed = connection.ops.compose_sql(sql, params)  # type: ignore[attr-defined]
         return _escape_percent(composed), []
+
+
+class DisMax(Func):
+    """Score a group of OR predicates by its best match plus a share of the others."""
+
+    output_field = BooleanField()
+    arg_joiner = " OR "
+
+    def __init__(
+        self, first: Any, second: Any, *others: Any, tie_breaker: float = 0
+    ) -> None:
+        tie = float(tie_breaker)
+        if not 0 <= tie <= 1:
+            raise ValueError("Expected a tie breaker between 0 and 1")
+        super().__init__(
+            first,
+            second,
+            *others,
+            template=f"(%(expressions)s)::{PDB_TYPE_DISMAX}({tie})",
+        )
 
 
 class MoreLikeThis(Expression):

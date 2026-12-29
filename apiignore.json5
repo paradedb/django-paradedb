@@ -15,6 +15,30 @@
   ],
 
   "functions": [
+    // Internal casts, type I/O and planner helpers for dismax and json_dynamic.
+    "pdb.bool_to_dismax",
+    "pdb.dismax_in",
+    "pdb.dismax_out",
+    "pdb.dismax_query",
+    "pdb.dismax_support",
+    "pdb.dismax_to_bool",
+    "pdb.dismax_typmod_in",
+    "pdb.dismax_typmod_out",
+    "pdb.json_dynamic_in",
+    "pdb.json_dynamic_out",
+    "pdb.json_dynamic_to_boost",
+    "pdb.json_dynamic_to_const",
+    "pdb.json_dynamic_to_fuzzy",
+    "pdb.json_dynamic_to_slop",
+    "pdb.json_dynamic_typmod_in",
+    "pdb.json_to_json_dynamic",
+    "pdb.jsonb_to_json_dynamic",
+    "pdb.text_array_to_json_dynamic",
+    "pdb.tokenize_json_dynamic",
+    "pdb.uuid_to_json_dynamic",
+    "pdb.varchar_array_to_json_dynamic",
+
+    // Internal functions for aggregate placeholders and window aggregates.
     "pdb.agg_placeholder_agg_placeholder_finalize",
     "pdb.agg_placeholder_agg_placeholder_state",
     "pdb.agg_placeholder_visibility_agg_placeholder_visibility_finalize",
@@ -34,11 +58,11 @@
     // The check of the pdb.synonym_rule domain.
     "pdb.synonym_rule_is_valid",
 
+    // Input and output functions for pdb.alias.
     "pdb.alias_in",
     "pdb.alias_out",
 
-    // These functions are tokenizer implementation details that the ORM
-    // doesn't need to interact with
+    // Internal tokenizer functions.
     "pdb.chinese_compatible_in",
     "pdb.chinese_compatible_out",
     "pdb.icu_in",
@@ -76,6 +100,7 @@
     "pdb.uuid_to_edge_ngram",
     "pdb.varchar_array_to_edge_ngram",
 
+    // Casts between PostgreSQL types, aliases, tokenizers and search modifiers.
     "pdb.bigint_array_to_alias",
     "pdb.bigint_to_alias",
     "pdb.boolean_array_to_alias",
@@ -232,6 +257,7 @@
     "pdb.whitespace_to_fuzzy",
     "pdb.whitespace_to_slop",
 
+    // Search query helpers for matching, phrases, proximity and filters.
     "pdb.match",
     "pdb.match_conjunction",
     "pdb.match_disjunction",
@@ -246,6 +272,7 @@
     "pdb.parse_with_field",
     "pdb.empty",
 
+    // Functions that apply each tokenizer to its input.
     "pdb.tokenize_alias",
     "pdb.tokenize_chinese_compatible",
     "pdb.tokenize_icu",

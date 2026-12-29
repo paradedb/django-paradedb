@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+### Added
+
+- Combine search predicates with `pdb.dismax` and an optional tie breaker.
+- Index JSON fields with ordered `pdb.json_dynamic` rules.
+
 ### Fixed
 
 - Fixed `ArrayField` filters such as `filter(tags=ParadeDB(Term("office")))` raising `NotImplementedError`.

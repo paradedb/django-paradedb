@@ -97,7 +97,7 @@ jobs:
 
     services:
       paradedb:
-        image: paradedb/paradedb:0.28.1-pg${{ matrix.postgres-version }}
+        image: paradedb/paradedb:0.28.5-pg${{ matrix.postgres-version }}
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
